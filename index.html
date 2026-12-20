@@ -200,7 +200,7 @@ function openLogin(required){
     onclick:()=>{
       d.close();
       window._skippedLogin = true;
-      render();
+      render(if(sb && REQUIRE_LOGIN && !user && !window._skippedLogin){);
     }
   }, 'Saltar')
 )}
