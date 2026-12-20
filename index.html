@@ -183,9 +183,27 @@ function openLogin(required){
   const oauth=p=>sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)say(trad(r.error),true)});
   const social=(t,svg,p)=>el('button',{type:'button',class:'btn sbtn',onclick:()=>oauth(p)},svgEl(svg),t);
   function draw(form,withSocial){
-    d.replaceChildren(ico('code'),el('h2',null,'Bienvenido a Criz'),el('p',{class:'sub'},'Entra con un código que te enviamos al correo.'),form,
-      withSocial?el('div',null,el('div',{class:'or'},'o continúa con'),social('Iniciar sesión con Gmail',SVG_G,'google'),social('Iniciar sesión con GitHub',SVG_H,'github')):null,
-      msg,required?null:el('button',{type:'button',class:'btn',onclick:()=>d.close()},'Cerrar'))}
+   d.replaceChildren(
+  ico('code'),
+  el('h2',null,'Bienvenido a Criz'),
+  el('p',{class:'sub'},'Entra con un código que te enviamos al correo.'),
+  form,
+  withSocial ? el('div',null,
+    el('div',{class:'or'},'o continúa con'),
+    social('Iniciar sesión con Gmail',SVG_G,'google'),
+    social('Iniciar sesión con GitHub',SVG_H,'github')
+  ) : null,
+  msg,
+  el('button',{
+    type:'button',
+    class:'btn',
+    onclick:()=>{
+      d.close();
+      window._skippedLogin = true;
+      render();
+    }
+  }, 'Saltar')
+)}
   function stageEmail(){
     const i=el('input',{id:'lg-email',type:'email',placeholder:'nombre@correo.com',autocomplete:'email',required:'required'});
     draw(el('form',{class:'f',onsubmit:async e=>{e.preventDefault();email=i.value.trim();if(!email)return;say('Enviando código…');
