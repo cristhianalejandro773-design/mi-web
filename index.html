@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Proyectos echos con IA criz</title>
-<meta name="claude:search" content="Portafolio personal con proyectos creados con inteligencia artificial: apps y herramientas web, como un simulador de motor con garaje de coches. Cada proyecto se abre en otra pestaña. Incluye secciones sobre el autor, herramientas y recursos, y contacto. Diseño limpio y minimalista, con modo claro y oscuro. También conocido como web de proyectos o página personal.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -23,62 +22,34 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:bas
 nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;font-size:.97rem}
 nav a{color:var(--muted);text-decoration:none}
 nav a:hover{color:var(--ink);text-decoration:underline}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.75rem 1rem;margin-bottom:1rem;border:1px solid var(--accent);border-radius:10px;font-size:.95rem}
-.bar span{flex:1 1 14rem;color:var(--muted)}
 .btn{font:inherit;font-size:.95rem;padding:.45rem .9rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onacc);font-weight:600}
-.btn.del{color:#C2362B}
 .filt{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
 .filt input{flex:1 1 14rem}
 .filt input,.filt select{font:inherit;font-size:1rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-.shot{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:.5rem;border:1px solid var(--line)}
-.hero{padding:clamp(3rem,10vw,6.5rem) 0 clamp(2.5rem,7vw,4.5rem)}
+.hero{margin:.5rem 0 1rem;padding:clamp(2rem,6vw,4rem);border:1px solid var(--line);border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 24%,var(--bg)),var(--bg) 62%)}
 h1{font-size:clamp(2.4rem,8vw,4.4rem);line-height:1.04;letter-spacing:-.03em;font-weight:600;margin:0 0 1.25rem;max-width:13ch}
 .lead{color:var(--muted);max-width:34rem;margin:0}
 section{padding:2.5rem 0;border-top:1px solid var(--line)}
-h2{font-size:1.5rem;letter-spacing:-.01em;font-weight:600;margin:0 0 1.5rem}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.02em;font-weight:600;margin:0 0 1.5rem}
+.panel{background:none;border:0;padding:0}
 .grid{display:grid;gap:1rem;grid-template-columns:1fr}
 @media (min-width:40rem){.grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:60rem){.grid{grid-template-columns:repeat(3,1fr)}}
-.card{position:relative;display:flex;flex-direction:column;gap:.5rem;min-height:12rem;padding:1.25rem;background:var(--card);border:1px solid var(--line);border-radius:10px}
-.card:has(a.stretch:hover){border-color:var(--accent)}
-.ico{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;margin-bottom:.6rem;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.card{position:relative;display:flex;flex-direction:column;gap:.5rem;min-height:12rem;padding:1.25rem;background:var(--card);border:1px solid var(--line);border-radius:10px;transition:transform .15s,box-shadow .15s}
+.card:has(a.stretch:hover){border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 26px -14px color-mix(in srgb,var(--accent) 60%,transparent)}
+.ico{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;margin-bottom:.6rem;background:var(--accent);color:var(--onacc)}
 .ico svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card h3{font-size:1.05rem;font-weight:600;margin:0}
 .card h3 a{color:var(--ink);text-decoration:none}
 .stretch::after{content:"";position:absolute;inset:0;border-radius:10px}
 .card p{margin:0;color:var(--muted);font-size:.97rem}
 .meta{margin-top:auto;padding-top:.75rem;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:.5rem}
-.meta .btn{position:relative;z-index:1;padding:.25rem .65rem;font-size:.85rem}
-.card.empty{background:transparent;border-style:dashed;justify-content:center;align-items:center;text-align:center;cursor:pointer;font:inherit;color:var(--muted)}
-.card.empty .ico{background:transparent;border:1px dashed var(--line);color:var(--muted);margin-bottom:.25rem}
 .about p{max-width:36rem;margin:0 0 1rem}
-dl{margin:0;max-width:44rem}
-dl div{display:grid;gap:.15rem 2rem;grid-template-columns:1fr;padding:.9rem 0;border-top:1px solid var(--line)}
-dl div:first-child{border-top:0;padding-top:0}
-dt{font-weight:600}
-dd{margin:0;color:var(--muted)}
-@media (min-width:40rem){dl div{grid-template-columns:12rem 1fr}}
 .contact ul{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
-.mail{font-size:1.25rem;font-weight:500}
 footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
-dialog{width:min(30rem,calc(100% - 2rem));padding:1.5rem;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog h2{margin-bottom:1rem}
-.f{display:grid;gap:.4rem}
-.f label{font-size:.9rem;font-weight:600;margin-top:.5rem}
-.f input,.f textarea,.f select{font:inherit;font-size:1rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
-.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
-.acts .del{margin-left:auto}
-.err,#note{color:#C2362B;font-size:.92rem;margin:.5rem 0 0;min-height:1.2em}
 .badge{display:inline-block;font-size:.85rem;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:.25rem .8rem;border-radius:999px;margin-bottom:1.25rem}
 :root{--al:#6D28D9;--ad:#B197FC}
-:root[data-accent="coral"]{--al:#E11D48;--ad:#FF8FA3}
-:root[data-accent="verde"]{--al:#059669;--ad:#4ADE80}
-:root[data-accent="azul"]{--al:#2563EB;--ad:#8DB1FF}
-:root[data-accent="naranja"]{--al:#EA580C;--ad:#FDBA74}
-.hero{margin:.5rem 0 1rem;padding:clamp(2rem,6vw,4rem);border:1px solid var(--line);border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 24%,var(--bg)),var(--bg) 62%)}
 .grad{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#FF5CA8));-webkit-background-clip:text;background-clip:text;color:transparent}
 .cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.75rem}
 a.btn{text-decoration:none;display:inline-block}
@@ -86,20 +57,12 @@ a.btn{text-decoration:none;display:inline-block}
 .stats b{display:block;font-size:1.8rem;line-height:1.1;letter-spacing:-.02em}
 .stats span{color:var(--muted);font-size:.9rem}
 .sub{color:var(--muted);margin:-1rem 0 1.5rem;max-width:36rem}
-.ico{background:var(--accent);color:var(--onacc)}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.25rem}
 .chips span{font-size:.8rem;font-weight:500;padding:.1rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
 .go{color:var(--accent);font-weight:600}
-.card:has(a.stretch){transition:transform .15s,box-shadow .15s}
-.card:has(a.stretch:hover){transform:translateY(-3px);box-shadow:0 12px 26px -14px color-mix(in srgb,var(--accent) 60%,transparent)}
 nav .btn{padding:.15rem .6rem;font-size:.85rem}
-@media (prefers-reduced-motion:reduce){.card{transition:none!important;transform:none!important}}
 main>section{margin:1rem 0;padding:clamp(1.5rem,5vw,3rem);border:1px solid var(--line);border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 20%,var(--bg)),var(--bg) 62%)}
 main>section:nth-of-type(even){background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--accent) 20%,var(--bg)),var(--bg) 62%)}
-h2{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.02em}
-dialog h2{font-size:1.3rem}
-dialog{max-height:90vh;overflow:auto}
-.panel{background:none;border:0;padding:0}
 .steps{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
 .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.25rem}
 .step b{display:block;font-size:2rem;line-height:1;letter-spacing:-.03em;margin-bottom:.75rem}
@@ -112,3 +75,18 @@ dialog{max-height:90vh;overflow:auto}
 </head>
 <body>
 <div id="root"></div>
+<script type="application/json" id="state">
+{"name":"Criz","about":"Soy un chico al que le gusta hacer cosas y proyectos con IA, y mucho más. No sé programar, pero me esfuerzo para hacer lo que puedo.\n\nTodo me lleva más tiempo porque no tengo forma de pagar ninguna de las IA que uso, pero aun así sigo creando.","email":"Cristhianalejandro773@gmail.com","socials":[],"projects":[{"id":"p1","title":"Engine Simulator Pro","desc":"Simulador de motor en 3D con garaje de 10 coches, marchas manuales y automáticas, y sonido e instrumentos propios para cada uno.","tech":"HTML, CSS, JavaScript","url":"https://claude.ai","icon":"gauge"},{"id":"p2","title":"Mi Celular Virtual","desc":"Simulador interactivo de teléfono móvil creado con inteligencia artificial directamente en el navegador.","tech":"HTML, CSS, JavaScript","url":"mi-celular-virtual.html","icon":"bolt"}],"tools":[["Claude","El asistente de IA con el que diseño y programo mis proyectos."],["ChatGPT","Otro asistente de IA que uso para crear mis proyectos."],["Grok","Otro asistente de IA que uso para crear mis proyectos."],["HTML, CSS y JavaScript","La base de mis apps: se abren en el navegador, sin instalar nada."]],"steps":[["Idea","Empiezo describiendo qué quiero crear y para qué sirve."],["Construcción con IA","Lo desarrollo paso a paso junto a asistentes de IA, probando cada parte."],["Prueba y mejora","Lo uso, corrijo lo que falla y lo pulo hasta que funciona bien."]],"faq":[["¿Cómo se crean estos proyectos?","Describo la idea y la construyo con asistentes de IA como Claude, ChatGPT y Grok, probando y ajustando hasta que funciona."],["¿Cómo abro un proyecto?","Haz clic en su tarjeta: se abre en otra pestaña, ya funcionando."],["¿Cómo puedo contactarte?","Escríbeme al correo o a las redes que aparecen en la sección de contacto."]]}
+</script>
+<script id="app">
+const $=s=>document.querySelector(s),S=JSON.parse($('#state').textContent),NS='http://w3.org';
+const ICONS={gauge:'M4.9 19a9 9 0 1 1 14.2 0M12 14l4-4',code:'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',bolt:'M13 3L5 14h6l-1 7 8-11h-6z'};
+const ok=u=>/^(https:\/\/|[\w.-]+\.html)/i.test(u||'');
+let F={q:'',tag:''};
+try{const th=localStorage.getItem('th');if(th)document.documentElement.dataset.theme=th}catch(e){}
+function el(t,a,...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!=null&&v!==false)e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c);return e}
+function ico(n){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS(NS,'path');p.setAttribute('d',ICONS[n]||ICONS.code);s.append(p);return el('span',{class:'ico','aria-hidden':'true'},s)}
+function toggleTheme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=d?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('th',n)}catch(e){}}
+const stat=(n,l)=>el('div',null,el('b',null,String(n)),el('span',null,l));
+const tags=p=>p.tech.split(',').map(t=>t.trim()).filter(Boolean);
+function fillGrid(){const g=$('#grid');if(!g)return;const q=F.q.toLowerCase();
