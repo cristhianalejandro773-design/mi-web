@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Admin · CRIZ STUDIO</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<style>:root{--bg:#0a0a0f;--card:#14141d;--line:#2a2a3a;--ink:#eee;--mu:#9a9ab0;--ac:#8b5cf6;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(90% 60% at 0 0,#2a1a55,var(--bg) 60%);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:52rem;margin:0 auto;padding:1.25rem}h1{font-size:1.6rem;margin:.5rem 0 1rem}h2{font-size:1.1rem;margin:0 0 .75rem}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem;margin-bottom:1rem}input,textarea,select{width:100%;padding:.6rem;border-radius:10px;border:1px solid var(--line);background:#0d0d14;color:var(--ink);font:inherit;margin:.2rem 0 .7rem}label{font-size:.85rem;color:var(--mu)}button{font:inherit;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--line);background:#1d1d2a;color:var(--ink);cursor:pointer}button.p{background:linear-gradient(90deg,#7c3aed,#c026d3);border:0;font-weight:600}button.d{color:#ff7b7b}button:disabled{opacity:.5}.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.g{flex:1}.stats{display:flex;gap:1.5rem;flex-wrap:wrap}.stats b{font-size:1.7rem;display:block}.msg{min-height:1.3em;color:var(--mu)}.bad{color:#ff7b7b}.ok{color:#4ade80}.item{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.7rem 0;border-top:1px solid var(--line)}.tag{font-size:.78rem;color:var(--mu)}</style></head>
+<body><main id="app"></main><script>
+const sb=window.supabase.createClient('https://zjagnuxzgnelarqlclwp.supabase.co','sb_publishable_YwyZzfBMtj5qkmFfFrvKOQ_BroCBppD'),app=document.getElementById('app');
+const el=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!=null&&v!==false)e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
+const urlOk=u=>!u||/^(https:\/\/|\.\/)/i.test(u),ICONS=[['code','Código'],['gauge','Velocímetro'],['bolt','Rayo'],['game','Juego'],['star','Estrella'],['phone','Teléfono'],['video','Vídeo']];
+let list=[],cur=null,busy=false,armed=null,msg=el('p',{class:'msg',role:'status'});
+const say=(t,c)=>{msg.textContent=t||'';msg.className='msg '+(c||'')};
+async function boot(){const{data}=await sb.auth.getSession(),u=data.session&&data.session.user;if(!u)return loginView();
+  const a=await sb.from('admin_users').select('user_id').eq('user_id',u.id).maybeSingle();
+  if(!a.data){await sb.auth.signOut();return loginView('Esta cuenta no tiene permisos de administrador.')}
+  await load();view()}
+function loginView(m){const e=el('input',{type:'email',required:'required',autocomplete:'username'}),p=el('input',{type:'password',required:'required',autocomplete:'current-password'}),b=el('button',{class:'p',type:'submit'},'Entrar');
+  const f=el('form',{onsubmit:async x=>{x.preventDefault();if(busy)return;busy=true;b.disabled=true;say('Entrando…');const r=await sb.auth.signInWithPassword({email:e.value.trim(),password:p.value});busy=false;b.disabled=false;if(r.error)say('Correo o contraseña incorrectos.','bad');else boot()}},el('label',null,'Correo'),e,el('label',null,'Contraseña'),p,b);
+  app.replaceChildren(el('h1',null,'Administrador'),el('div',{class:'card'},f,msg),el('p',{class:'msg'},'¿Entras con Google o GitHub? Inicia sesión primero en ',el('a',{href:'./',style:'color:#c4b5fd'},'la web'),' y vuelve aquí con el botón «Editar web».'));say(m,m?'bad':'')}
+async function load(){const r=await sb.from('projects').select('*').order('display_order');if(r.error)say('No se pudo cargar: '+r.error.message,'bad');list=r.data||[]}
+async function run(q,okMsg){if(busy)return;busy=true;const r=await q;busy=false;if(r.error){say('Error: '+r.error.message,'bad');return false}say(okMsg,'ok');await load();view();return true}
+function form(){const p=cur||{title:'',description:'',project_url:'',technologies:'',icon:'code',is_published:true,display_order:list.length+1};
+  const F={t:el('input',{value:p.title,maxlength:'120'}),d:el('textarea',{rows:3,maxlength:'1000'}),u:el('input',{value:p.project_url||'',placeholder:'https://… o ./archivo.html'}),k:el('input',{value:p.technologies||''}),i:el('select',null,ICONS.map(([v,n])=>el('option',{value:v,selected:v===p.icon?'':null},n))),o:el('input',{type:'number',value:p.display_order}),s:el('input',{type:'checkbox',style:'width:auto'})};
+  F.d.value=p.description||'';F.s.checked=p.is_published;
+  return el('form',{class:'card',onsubmit:async x=>{x.preventDefault();const title=F.t.value.trim(),url=F.u.value.trim();
+    if(!title)return say('Escribe un título.','bad');if(!urlOk(url))return say('El enlace debe empezar por https:// o ./','bad');
+    const row={title,description:F.d.value.trim()||null,project_url:url||null,technologies:F.k.value.trim()||null,icon:F.i.value,is_published:F.s.checked,display_order:parseInt(F.o.value)||0};
+    const ok=await run(cur?sb.from('projects').update(row).eq('id',cur.id):sb.from('projects').insert(row),'Guardado.');if(ok)cur=null}},
+   el('h2',null,cur?'Editar proyecto':'Nuevo proyecto'),el('label',null,'Título'),F.t,el('label',null,'Descripción'),F.d,el('label',null,'Enlace'),F.u,el('label',null,'Tecnologías (separadas por comas)'),F.k,el('label',null,'Icono'),F.i,el('label',null,'Orden'),F.o,el('label',null,F.s,' Publicado'),
+   el('div',{class:'row'},el('button',{class:'p',type:'submit'},'Guardar'),cur?el('button',{type:'button',onclick:()=>{cur=null;view()}},'Cancelar'):null))}
+function view(){const pub=list.filter(x=>x.is_published).length,last=list.map(x=>x.updated_at).sort().pop();
+  app.replaceChildren(el('div',{class:'row'},el('h1',{class:'g'},'Panel de administración'),el('a',{href:'./',style:'color:#c4b5fd'},'Ver web'),el('button',{onclick:async()=>{await sb.auth.signOut();boot()}},'Cerrar sesión')),
+   el('div',{class:'card stats'},el('div',null,el('b',null,String(list.length)),'proyectos'),el('div',null,el('b',null,String(pub)),'publicados'),el('div',null,el('b',null,last?new Date(last).toLocaleDateString('es'):'-'),'última edición')),
+   form(),
+   el('div',{class:'card'},el('h2',null,'Proyectos'),list.map((p,i)=>el('div',{class:'item'},el('div',{class:'g'},el('b',null,p.title),' ',el('span',{class:'tag'},p.is_published?'publicado':'oculto')),
+     el('button',{disabled:i===0,onclick:()=>swap(i,i-1)},'↑'),el('button',{disabled:i===list.length-1,onclick:()=>swap(i,i+1)},'↓'),
+     el('button',{onclick:()=>run(sb.from('projects').update({is_published:!p.is_published}).eq('id',p.id),'Actualizado.')},p.is_published?'Ocultar':'Publicar'),
+     el('button',{onclick:()=>{cur=p;view();scrollTo(0,0)}},'Editar'),
+     el('button',{class:'d',onclick:e=>{if(armed!==p.id){armed=p.id;e.target.textContent='¿Seguro?';return}armed=null;run(sb.from('projects').delete().eq('id',p.id),'Eliminado.')}},'Eliminar'))),msg))}
+async function swap(a,b){const A=list[a],B=list[b];const x=A.display_order===B.display_order?B.display_order+(b>a?1:-1):B.display_order;
+  if(busy)return;busy=true;const r1=await sb.from('projects').update({display_order:x}).eq('id',A.id),r2=await sb.from('projects').update({display_order:A.display_order}).eq('id',B.id);busy=false;if(r1.error||r2.error)say('No se pudo reordenar.','bad');await load();view()}
+boot();
+</script></body></html>

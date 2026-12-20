@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CRIZ STUDIO — Proyectos con IA</title>
+<link rel="icon" type="image/png" href="./favicon.png?v=5">
+<meta name="claude:search" content="Portafolio personal con proyectos creados con inteligencia artificial: apps y herramientas web, como un simulador de motor con garaje de coches. Cada proyecto se abre en otra pestaña. Incluye secciones sobre el autor, herramientas y recursos, y contacto. Diseño limpio y minimalista, con modo claro y oscuro. También conocido como web de proyectos o página personal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="css">
+:root{--bg:#F6F7F9;--ink:#14171C;--muted:#5B6370;--line:#DCE0E6;--accent:var(--al);--panel:#ECEEF2;--card:#FFFFFF;--onacc:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151A;--ink:#E9ECF1;--muted:#9AA3B2;--line:#2A303A;--accent:var(--ad);--panel:#171B21;--card:#1F242C;--onacc:#12151A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151A;--ink:#E9ECF1;--muted:#9AA3B2;--line:#2A303A;--accent:var(--ad);--panel:#171B21;--card:#1F242C;--onacc:#12151A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:64rem;margin:0 auto;padding:0 1.25rem}
+a{color:var(--accent);text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.5rem 1.5rem;padding:1.5rem 0}
+.brand{font-weight:600;color:var(--ink);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;font-size:.97rem}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink);text-decoration:underline}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.75rem 1rem;margin-bottom:1rem;border:1px solid var(--accent);border-radius:10px;font-size:.95rem}
+.bar span{flex:1 1 14rem;color:var(--muted)}
+.btn{font:inherit;font-size:.95rem;padding:.45rem .9rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onacc);font-weight:600}
+.btn.del{color:#C2362B}
+.filt{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.filt input{flex:1 1 14rem}
+.filt input,.filt select{font:inherit;font-size:1rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.shot{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:.5rem;border:1px solid var(--line)}
+.hero{padding:clamp(3rem,10vw,6.5rem) 0 clamp(2.5rem,7vw,4.5rem)}
+h1{font-size:clamp(2.4rem,8vw,4.4rem);line-height:1.04;letter-spacing:-.03em;font-weight:600;margin:0 0 1.25rem;max-width:13ch}
+.lead{color:var(--muted);max-width:34rem;margin:0}
+section{padding:2.5rem 0;border-top:1px solid var(--line)}
+h2{font-size:1.5rem;letter-spacing:-.01em;font-weight:600;margin:0 0 1.5rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem}
+.grid{display:grid;gap:1rem;grid-template-columns:1fr}
+@media (min-width:40rem){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:60rem){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;display:flex;flex-direction:column;gap:.5rem;min-height:12rem;padding:1.25rem;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.card:has(a.stretch:hover){border-color:var(--accent)}
+.ico{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;margin-bottom:.6rem;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.ico svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:1.05rem;font-weight:600;margin:0}
+.card h3 a{color:var(--ink);text-decoration:none}
+.stretch::after{content:"";position:absolute;inset:0;border-radius:10px}
+.card p{margin:0;color:var(--muted);font-size:.97rem}
+.meta{margin-top:auto;padding-top:.75rem;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:.5rem}
+.meta .btn{position:relative;z-index:1;padding:.25rem .65rem;font-size:.85rem}
+.card.empty{background:transparent;border-style:dashed;justify-content:center;align-items:center;text-align:center;cursor:pointer;font:inherit;color:var(--muted)}
+.card.empty .ico{background:transparent;border:1px dashed var(--line);color:var(--muted);margin-bottom:.25rem}
+.about p{max-width:36rem;margin:0 0 1rem}
+dl{margin:0;max-width:44rem}
+dl div{display:grid;gap:.15rem 2rem;grid-template-columns:1fr;padding:.9rem 0;border-top:1px solid var(--line)}
+dl div:first-child{border-top:0;padding-top:0}
+dt{font-weight:600}
+dd{margin:0;color:var(--muted)}
+@media (min-width:40rem){dl div{grid-template-columns:12rem 1fr}}
+.contact ul{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+.mail{font-size:1.25rem;font-weight:500}
+footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+dialog{width:min(30rem,calc(100% - 2rem));padding:1.5rem;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin-bottom:1rem}
+.f{display:grid;gap:.4rem}
+.f label{font-size:.9rem;font-weight:600;margin-top:.5rem}
+.f input,.f textarea,.f select{font:inherit;font-size:1rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.acts .del{margin-left:auto}
+.err,#note{color:#C2362B;font-size:.92rem;margin:.5rem 0 0;min-height:1.2em}
+.badge{display:inline-block;font-size:.85rem;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:.25rem .8rem;border-radius:999px;margin-bottom:1.25rem}
+:root{--al:#6D28D9;--ad:#B197FC}
+:root[data-accent="coral"]{--al:#E11D48;--ad:#FF8FA3}
+:root[data-accent="verde"]{--al:#059669;--ad:#4ADE80}
+:root[data-accent="azul"]{--al:#2563EB;--ad:#8DB1FF}
+:root[data-accent="naranja"]{--al:#EA580C;--ad:#FDBA74}
+.hero{margin:.5rem 0 1rem;padding:clamp(2rem,6vw,4rem);border:1px solid var(--line);border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 24%,var(--bg)),var(--bg) 62%)}
+.grad{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#FF5CA8));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.75rem}
+a.btn{text-decoration:none;display:inline-block}
+.stats{display:flex;flex-wrap:wrap;gap:1.25rem 2.5rem;margin-top:2.25rem}
+.stats b{display:block;font-size:1.8rem;line-height:1.1;letter-spacing:-.02em}
+.stats span{color:var(--muted);font-size:.9rem}
+.sub{color:var(--muted);margin:-1rem 0 1.5rem;max-width:36rem}
+.ico{background:var(--accent);color:var(--onacc)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.25rem}
+.chips span{font-size:.8rem;font-weight:500;padding:.1rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.go{color:var(--accent);font-weight:600}
+.card:has(a.stretch){transition:transform .15s,box-shadow .15s}
+.card:has(a.stretch:hover){transform:translateY(-3px);box-shadow:0 12px 26px -14px color-mix(in srgb,var(--accent) 60%,transparent)}
+nav .btn{padding:.15rem .6rem;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.card{transition:none!important;transform:none!important}}
+main>section{margin:1rem 0;padding:clamp(1.5rem,5vw,3rem);border:1px solid var(--line);border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 20%,var(--bg)),var(--bg) 62%)}
+main>section:nth-of-type(even){background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--accent) 20%,var(--bg)),var(--bg) 62%)}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.02em}
+dialog h2{font-size:1.3rem}
+dialog{max-height:90vh;overflow:auto}
+.panel{background:none;border:0;padding:0}
+.steps{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.25rem}
+.step b{display:block;font-size:2rem;line-height:1;letter-spacing:-.03em;margin-bottom:.75rem}
+.step h3{margin:0 0 .4rem;font-size:1.05rem}
+.step p{margin:0;color:var(--muted);font-size:.97rem}
+.qa{border-top:1px solid var(--line);padding:.9rem 0}
+.qa summary{cursor:pointer;font-weight:600}
+.qa p{margin:.6rem 0 0;color:var(--muted);max-width:40rem}
+.lg{text-align:center;background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--accent) 22%,var(--bg)),var(--bg) 70%)}
+.lg .ico{margin:0 auto .75rem;width:3rem;height:3rem}
+.lg h2{margin-bottom:.25rem}
+.lg .sub{margin:0 0 1.25rem}
+.lg .f{text-align:left}
+.lg .btn.pri{width:100%;margin-top:.6rem;padding:.65rem;border:0;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#FF5CA8))}
+.lg .f .btn:not(.pri){margin-top:.4rem}
+.or{display:flex;align-items:center;gap:.75rem;color:var(--muted);font-size:.9rem;margin:1.1rem 0}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;margin-top:.6rem;padding:.6rem}
+.sbtn svg{width:1.1rem;height:1.1rem}
+.msg{min-height:1.2em;margin:.75rem 0;font-size:.92rem;color:var(--muted)}
+.msg.bad{color:#C2362B}
+.who{font-size:.85rem;color:var(--muted)}
+.fab{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));padding:.7rem 1.1rem;border-radius:999px;font-weight:600;text-decoration:none;color:var(--onacc);background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#FF5CA8));box-shadow:0 8px 24px -8px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="application/json" id="state">{"name":"Criz","about":"Soy un chico al que le gusta hacer cosas y proyectos con IA, y mucho más. No sé programar, pero me esfuerzo para hacer lo que puedo.\n\nTodo me lleva más tiempo porque no tengo forma de pagar ninguna de las IA que uso, pero aun así sigo creando.","email":"Cristhianalejandro773@gmail.com","socials":[],"projects":[{"id":"p3","title":"Live Clipper V3.2","desc":"Estudio para crear clips cortos: sube un vídeo de tu PC y exporta clips de 30 segundos, o guarda marcadores con tiempo de vídeos de YouTube.","tech":"HTML, CSS, JavaScript","url":"./live-clipper.html","icon":"video"},{"id":"p2","title":"Mi celular virtual","desc":"Un celular dentro del navegador: accesos a Instagram, WhatsApp y otras webs, y apps que funcionan dentro del teléfono, como chat de prueba, muro de fotos, piano, tres en raya, calculadora, notas y reloj.","tech":"HTML, CSS, JavaScript","url":"./celular-virtual.html","icon":"phone"},{"id":"p1","title":"Engine Simulator Pro","desc":"Simulador de motor en 3D con garaje de 10 coches, marchas manuales y automáticas, y sonido e instrumentos propios para cada uno.","tech":"HTML, CSS, JavaScript","url":"./engine-simulator.html","icon":"gauge"}],"tools":[["Claude","El asistente de IA con el que diseño y programo mis proyectos."],["ChatGPT","Otro asistente de IA que uso para crear mis proyectos."],["Grok","Otro asistente de IA que uso para crear mis proyectos."],["HTML, CSS y JavaScript","La base de mis apps: se abren en el navegador, sin instalar nada."]]}</script>
+<script id="app">
+const HEAD='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Portafolio: proyectos creados con IA</title><meta name="claude:search" content="Portafolio personal con proyectos creados con inteligencia artificial: apps y herramientas web, como un simulador de motor con garaje de coches. Cada proyecto se abre en otra pestaña. Incluye secciones sobre el autor, herramientas y recursos, y contacto. Diseño limpio y minimalista, con modo claro y oscuro. También conocido como web de proyectos o página personal."><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">';
+const $=s=>document.querySelector(s),S=JSON.parse($('#state').textContent),NS='http://www.w3.org/2000/svg';
+const ICONS={gauge:'M4.9 19a9 9 0 1 1 14.2 0M12 14l4-4',code:'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',game:'M6 11h4M8 9v4M15 12h.01M18 10h.01M7 6h10a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-1l-2-2h-4l-2 2H7a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',plus:'M12 5v14M5 12h14',phone:'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',video:'M3 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM15 10l6-3v10l-6-3'};
+const ICON_NAMES=[['gauge','Velocímetro'],['code','Código'],['bolt','Rayo'],['game','Juego'],['star','Estrella'],['phone','Teléfono'],['video','Vídeo']];
+const COLORS=[['violeta','Violeta'],['coral','Coral'],['verde','Verde'],['azul','Azul'],['naranja','Naranja']];
+const ok=u=>/^(https:\/\/|\.\/)/i.test(u||'');
+let can=false,art=null,asset=null,F={q:'',tag:''};
+const SB_URL='https://zjagnuxzgnelarqlclwp.supabase.co',SB_KEY='sb_publishable_YwyZzfBMtj5qkmFfFrvKOQ_BroCBppD';
+let sb=null,user=null,ready=false,isAdmin=false,skipped=false;
+try{skipped=sessionStorage.getItem('skip')==='1'}catch(e){}
+const USE_EMAIL_CODE=false;
+const REQUIRE_LOGIN=true;
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+document.documentElement.dataset.accent=S.color||'violeta';
+S.steps=S.steps||[['Idea','Empiezo describiendo qué quiero crear y para qué sirve.'],['Construcción con IA','Lo desarrollo paso a paso junto a asistentes de IA, probando cada parte.'],['Prueba y mejora','Lo uso, corrijo lo que falla y lo pulo hasta que funciona bien.']];
+S.faq=S.faq||[['¿Cómo se crean estos proyectos?','Describo la idea y la construyo con asistentes de IA como Claude, ChatGPT y Grok, probando y ajustando hasta que funciona.'],['¿Cómo abro un proyecto?','Haz clic en su tarjeta: se abre en otra pestaña, ya funcionando.'],['¿Cómo puedo contactarte?','Escríbeme al correo o a las redes que aparecen en la sección de contacto.']];
+try{const th=localStorage.getItem('th');if(th)document.documentElement.dataset.theme=th}catch(e){}
+function el(t,a,...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!=null&&v!==false)e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c);return e}
+function ico(n){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');const p=document.createElementNS(NS,'path');p.setAttribute('d',ICONS[n]||ICONS.code);s.append(p);return el('span',{class:'ico','aria-hidden':'true'},s)}
+function note(t){const n=$('#note');if(n)n.textContent=t||''}
+function doc(){return HEAD+'<style id="css">'+$('#css').textContent+'</style></head><body><div id="root"></div><script type="application/json" id="state">'+JSON.stringify(S).replace(/</g,'\\u003c')+'<\/script><script id="app">'+$('#app').textContent+'<\/script></body></html>'}
+async function save(){try{await art.publish(doc())}catch(e){if(['not_writer','not_granted','capability_disabled','not_declared'].includes(e.code)){can=false;render();note('Esta vista es de solo lectura: no se pudo guardar.')}else if(e.code!=='conflict')note('No se pudo guardar. Inténtalo de nuevo.')}}
+function dlg(title,fields,onSave,onDel){
+  const d=$('#dlg'),f=el('form',{class:'f'}),v={},err=el('p',{class:'err',role:'alert'});
+  for(const[k,l,t,val,o]of fields){const id='f-'+k;let i;
+    if(t==='area')i=el('textarea',{id,rows:4});
+    else if(t==='sel')i=el('select',{id},o.map(([a,b])=>el('option',{value:a},b)));
+    else if(t==='file')i=el('input',{id,type:'file',accept:'image/*'});
+    else i=el('input',{id,type:'text'});
+    if(t!=='file')i.value=val||'';v[k]=i;f.append(el('label',{for:id},l),i)}
+  let armed=false;
+  const del=onDel&&el('button',{type:'button',class:'btn del',onclick(e){if(!armed){armed=true;e.target.textContent='¿Seguro? Pulsa otra vez';return}d.close();onDel()}},'Eliminar');
+  f.append(err,el('div',{class:'acts'},el('button',{class:'btn pri',type:'submit'},'Guardar'),el('button',{type:'button',class:'btn',onclick:()=>d.close()},'Cancelar'),del));
+  f.addEventListener('submit',async e=>{e.preventDefault();const out={};for(const k in v)out[k]=v[k].type==='file'?v[k].files[0]:v[k].value.trim();err.textContent='';const m=await onSave(out);if(m)err.textContent=m;else d.close()});
+  d.replaceChildren(el('h2',null,title),f);d.showModal()}
+function editProject(p){
+  const n=!p;p=p||{id:Date.now().toString(36),title:'',desc:'',tech:'',url:'',icon:'code'};
+  dlg(n?'Añadir proyecto':'Editar proyecto',[['title','Título','',p.title],['desc','Descripción','area',p.desc],['tech','Tecnologías (separadas por comas)','',p.tech],['url','Enlace para abrirlo (https://…)','',p.url],['icon','Icono','sel',p.icon,ICON_NAMES],...(asset?[['shot','Imagen o captura (opcional)','file']]:[])],
+  async o=>{if(!o.title)return 'Escribe un título.';if(o.url&&!ok(o.url))return 'El enlace debe empezar por https://';const f=o.shot;delete o.shot;if(f){if(f.size>8e6)return 'La imagen pesa más de 8 MB.';try{o.img=(await asset.upload(f)).id}catch(e){return 'No se pudo subir la imagen.'}}Object.assign(p,o);if(n)S.projects.unshift(p);save()},
+  n?null:()=>{S.projects=S.projects.filter(x=>x!==p);save()})}
+function editProfile(){
+  dlg('Editar perfil',[['name','Nombre','',S.name],['about','Sobre mí (separa los párrafos con una línea en blanco)','area',S.about],['email','Correo','',S.email],['color','Color de la página','sel',S.color||'violeta',COLORS],['steps','Cómo trabajo (una por línea: Título | Texto)','area',S.steps.map(t=>t[0]+' | '+t[1]).join('\n')],['faq','Preguntas frecuentes (una por línea: Pregunta | Respuesta)','area',S.faq.map(t=>t[0]+' | '+t[1]).join('\n')],['soc','Redes (una por línea: Nombre | https://…)','area',S.socials.map(s=>s[0]+' | '+s[1]).join('\n')]],
+  o=>{S.socials=o.soc.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]&&ok(a[1]));S.name=o.name||'Tu nombre';S.about=o.about;S.email=o.email;S.color=o.color;S.steps=pairs(o.steps);S.faq=pairs(o.faq);save()})}
+function editTools(){
+  dlg('Editar herramientas y recursos',[['t','Una por línea: Nombre | Descripción','area',S.tools.map(t=>t[0]+' | '+t[1]).join('\n')]],
+  o=>{S.tools=o.t.split('\n').map(l=>{const i=l.indexOf('|');return i<0?[l.trim(),'']:[l.slice(0,i).trim(),l.slice(i+1).trim()]}).filter(a=>a[0]);save()})}
+const trad=e=>{const m=(e&&e.message||'').toLowerCase();return m.includes('rate limit')||m.includes('too many')?'Has pedido demasiados códigos. Espera un rato e inténtalo de nuevo.':m.includes('expired')||m.includes('invalid')?'El código no es correcto o ha caducado.':'No se pudo completar. Inténtalo de nuevo.'};
+const SVG_G='<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.39-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4.01-3.1z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/></svg>';
+const SVG_H='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>';
+const svgEl=s=>{const w=document.createElement('span');w.innerHTML=s;return w.firstChild};
+function openLogin(required){
+  const d=$('#login'),msg=el('p',{class:'msg',role:'status'});let email='';
+  const say=(t,bad)=>{msg.textContent=t||'';msg.className='msg'+(bad?' bad':'')};
+  const oauth=p=>sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)say(trad(r.error),true)});
+  const social=(t,svg,p)=>el('button',{type:'button',class:'btn sbtn',onclick:()=>oauth(p)},svgEl(svg),t);
+  function draw(form,withSocial){
+    d.replaceChildren(...[ico('code'),el('h2',null,'Bienvenido a Criz'),el('p',{class:'sub'},USE_EMAIL_CODE?'Entra con un código que te enviamos al correo.':'Inicia sesión con Google o GitHub.'),form,
+      withSocial?el('div',null,form?el('div',{class:'or'},'o continúa con'):null,social('Iniciar sesión con Gmail',SVG_G,'google'),social('Iniciar sesión con GitHub',SVG_H,'github')):null,
+      msg,el('button',{type:'button',class:'btn',onclick:()=>{d.close();if(required){skipped=true;try{sessionStorage.setItem('skip','1')}catch(e){}render()}}},required?'Saltar':'Cerrar')].filter(Boolean))}
+  function stageEmail(){
+    const i=el('input',{id:'lg-email',type:'email',placeholder:'nombre@correo.com',autocomplete:'email',required:'required'});
+    draw(el('form',{class:'f',onsubmit:async e=>{e.preventDefault();email=i.value.trim();if(!email)return;say('Enviando código…');
+      const r=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+      if(r.error)say(trad(r.error),true);else{say('Te enviamos un código. Revisa tu correo y, si no aparece, la carpeta de spam.');stageCode()}}},
+      el('label',{for:'lg-email'},'Correo electrónico'),i,el('button',{class:'btn pri',type:'submit'},'Enviar código')),true)}
+  function stageCode(){
+    const i=el('input',{id:'lg-code',type:'text',inputmode:'numeric',autocomplete:'one-time-code',maxlength:'10',placeholder:'Código del correo',required:'required'});
+    draw(el('form',{class:'f',onsubmit:async e=>{e.preventDefault();const token=i.value.trim();if(!token)return;say('Comprobando…');
+      const r=await sb.auth.verifyOtp({email,token,type:'email'});
+      if(r.error)say(trad(r.error),true);else d.close()}},
+      el('label',{for:'lg-code'},'Código enviado a '+email),i,el('button',{class:'btn pri',type:'submit'},'Entrar'),el('button',{type:'button',class:'btn',onclick:()=>{say('');stageEmail()}},'Cambiar correo')),false)}
+  if(USE_EMAIL_CODE)stageEmail();else draw('',true);if(required)d.addEventListener('cancel',e=>e.preventDefault());if(!d.open)d.showModal()}
+const authBtn=()=>!sb?null:user?el('span',{class:'who'},user.email||'Sesión iniciada',' ',el('button',{class:'btn',type:'button',onclick:()=>sb.auth.signOut()},'Salir')):el('button',{class:'btn pri',type:'button',onclick:()=>openLogin()},'Entrar');
+function toggleTheme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=d?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('th',n)}catch(e){}}
+const pairs=s=>s.split('\n').map(l=>{const i=l.indexOf('|');return i<0?[l.trim(),'']:[l.slice(0,i).trim(),l.slice(i+1).trim()]}).filter(a=>a[0]);
+const stat=(n,l)=>el('div',null,el('b',null,String(n)),el('span',null,l));
+const tags=p=>p.tech.split(',').map(t=>t.trim()).filter(Boolean);
+function fillGrid(){const g=$('#grid');if(!g)return;const q=F.q.toLowerCase();
+  const L=S.projects.filter(p=>(!F.tag||tags(p).includes(F.tag))&&(!q||(p.title+' '+p.desc+' '+p.tech).toLowerCase().includes(q)));
+  g.replaceChildren(...L.map(card));
+  if(can)g.append(el('button',{class:'card empty',type:'button',onclick:()=>editProject()},ico('plus'),'Añadir proyecto'));
+  else if(!L.length)g.append(el('p',null,S.projects.length?'Ningún proyecto coincide con la búsqueda.':'Pronto habrá proyectos aquí.'))}
+function filters(){const all=[...new Set(S.projects.flatMap(tags))].sort();
+  return el('div',{class:'filt'},
+    el('input',{type:'search',placeholder:'Buscar proyectos…','aria-label':'Buscar proyectos',value:F.q,oninput(e){F.q=e.target.value;fillGrid()}}),
+    el('select',{'aria-label':'Filtrar por tecnología',onchange(e){F.tag=e.target.value;fillGrid()}},el('option',{value:''},'Todas las tecnologías'),all.map(t=>el('option',{value:t,selected:t===F.tag?'':null},t))))}
+function card(p){
+  const t=ok(p.url),h=el('h3',null,t?el('a',{class:'stretch',href:p.url,target:'_blank',rel:'noopener noreferrer'},p.title):p.title);
+  return el('article',{class:'card'},/^[0-9a-f]{32}$/.test(p.img||'')?el('img',{class:'shot',src:'/_blob/'+p.img,alt:'',loading:'lazy'}):ico(p.icon),h,el('p',null,p.desc),el('div',{class:'chips'},tags(p).map(x=>el('span',null,x))),el('div',{class:'meta'},el('span',{class:t?'go':''},t?'Abrir proyecto →':'Enlace próximamente'),can?el('button',{class:'btn',type:'button',onclick:()=>editProject(p)},'Editar'):null))}
+function render(){
+  const r=$('#root');r.replaceChildren();
+  if(sb&&REQUIRE_LOGIN&&!user&&!skipped){r.append(el('div',{class:'wrap'}),el('dialog',{id:'login',class:'lg'}));if(ready)openLogin(true);return}
+  const soc=S.socials.filter(s=>ok(s[1])),locked=!!sb&&!user;
+  r.append(el('div',{class:'wrap'},
+    el('header',null,el('a',{class:'brand',href:'#inicio'},S.name),el('nav',{'aria-label':'Secciones'},el('a',{href:'#proyectos'},'Proyectos'),el('a',{href:'#sobre-mi'},'Sobre mí'),el('a',{href:'#herramientas'},'Herramientas'),el('a',{href:'#contacto'},'Contacto'),el('button',{class:'btn',type:'button',onclick:toggleTheme,'aria-label':'Cambiar entre modo claro y oscuro'},'Claro / Oscuro'),authBtn())),
+    el('main',{id:'inicio'},
+      el('div',{class:'hero'},el('span',{class:'badge'},'Portafolio de proyectos con IA'),el('h1',null,'Lo que construyo con ',el('span',{class:'grad'},'IA')),el('p',{class:'lead'},'Una colección de apps y herramientas que he creado junto a la inteligencia artificial.'),el('div',{class:'cta'},el('a',{class:'btn pri',href:'#proyectos'},'Ver proyectos'),el('a',{class:'btn',href:'#contacto'},'Contacto')),el('div',{class:'stats'},stat(S.projects.length,'proyectos'),stat(S.tools.length,'herramientas'),stat(new Set(S.projects.flatMap(tags)).size,'tecnologías'))),
+      el('section',{id:'proyectos'},el('h2',null,'Proyectos'),el('p',{class:'sub'},'Haz clic en una tarjeta para abrir el proyecto funcionando en otra pestaña.'),
+        can?el('div',{class:'bar'},el('span',null,'Modo edición: solo lo ves tú, como dueño de la página.'),el('button',{class:'btn pri',type:'button',onclick:()=>editProject()},'Añadir proyecto'),el('button',{class:'btn',type:'button',onclick:editProfile},'Editar perfil'),el('button',{class:'btn',type:'button',onclick:editTools},'Editar herramientas')):null,
+        locked?el('div',{class:'step'},el('h3',null,'Inicia sesión para ver los proyectos'),el('p',null,'Los proyectos solo se muestran a quien inicia sesión con Google o GitHub.'),el('button',{class:'btn pri',type:'button',onclick:()=>openLogin()},'Iniciar sesión')):S.projects.length>1?filters():null,
+        locked?null:el('div',{class:'panel'},el('div',{class:'grid',id:'grid'})),
+        el('p',{id:'note',role:'status'})),
+      el('section',{id:'sobre-mi',class:'about'},el('h2',null,'Sobre mí'),S.about.split(/\n\s*\n/).map(t=>el('p',null,t))),
+      S.steps.length?el('section',{id:'proceso'},el('h2',null,'Cómo trabajo'),el('p',{class:'sub'},'Así paso de una idea a un proyecto que funciona.'),el('div',{class:'steps'},S.steps.map((s,i)=>el('div',{class:'step'},el('b',{class:'grad'},String(i+1).padStart(2,'0')),el('h3',null,s[0]),el('p',null,s[1]))))):null,
+      el('section',{id:'herramientas'},el('h2',null,'Herramientas y recursos'),el('p',{class:'sub'},'Con qué creo mis proyectos.'),el('div',{class:'steps'},S.tools.map(t=>el('div',{class:'step'},el('h3',null,t[0]),el('p',null,t[1]))))),
+      S.faq.length?el('section',{id:'faq'},el('h2',null,'Preguntas frecuentes'),S.faq.map(q=>el('details',{class:'qa'},el('summary',null,q[0]),el('p',null,q[1])))):null,
+      el('section',{id:'contacto',class:'contact'},el('h2',null,'Contacto'),el('p',{class:'sub'},'¿Tienes una idea, una pregunta o quieres colaborar? Escríbeme.'),
+        S.email?el('a',{class:'btn pri',href:'mailto:'+S.email},'Escribirme: '+S.email):null,
+        soc.length?el('ul',null,soc.map(s=>el('li',null,el('a',{href:s[1],target:'_blank',rel:'noopener noreferrer'},s[0])))):null)),
+    el('footer',null,'© 2026 '+S.name)),
+    el('dialog',{id:'dlg'}),el('dialog',{id:'login',class:'lg'}),...(isAdmin?[el('a',{class:'fab',href:'./admin.html'},'✎ Editar web')]:[]));
+  fillGrid();
+}
+render();
+async function loadDB(){if(!sb||!user){isAdmin=false;return}
+  try{const r=await sb.from('projects').select('*').eq('is_published',true).order('display_order');if(!r.error&&r.data&&r.data.length)S.projects=r.data.map(x=>({id:x.id,title:x.title,desc:x.description||'',tech:x.technologies||'',url:x.project_url||'',icon:x.icon||'code'}))}catch(e){}
+  try{const a=await sb.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();isAdmin=!!(a&&a.data)}catch(e){isAdmin=false}}
+(async()=>{if(!sb)return;try{const r=await sb.auth.getSession();user=r.data.session?r.data.session.user:null;await loadDB();sb.auth.onAuthStateChange((ev,s)=>{const u=s?s.user:null;if((u&&u.id)!==(user&&user.id)){user=u;loadDB().then(render)}})}catch(e){}ready=true;render()})();
+(async()=>{try{if(typeof claude==='undefined')return;const u=await claude.use('user');art=await claude.use('artifact');asset=await claude.use('assets');can=!!art&&!!(await u?.isOwner?.());if(can)render()}catch(e){}})();
+</script>
+</body>
+</html>
