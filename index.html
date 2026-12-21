@@ -158,6 +158,9 @@ dialog{max-height:90vh;overflow:auto}
 .log p.new span{color:#f1f2f8}.log p.new span::before{content:"> "}
 .techerr{color:var(--muted);font-size:.8rem;padding:0 0 1.5rem}
 @media (max-width:30rem){.gutter{display:none}.cover{padding:6px}}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.cover .priv{margin:.9rem 0 0;font-size:.75rem;color:#6b6f84}.cover .linkbtn{color:#a5a8bd}
+.heart.on{color:#e11d48;border-color:#e11d48}
 </style>
 </head>
 <body>
@@ -173,6 +176,8 @@ const ok=u=>/^(https:\/\/|\.\/)/i.test(u||'');
 let can=false,art=null,asset=null,F={q:'',tag:''};
 const SB_URL='https://zjagnuxzgnelarqlclwp.supabase.co',SB_KEY='sb_publishable_YwyZzfBMtj5qkmFfFrvKOQ_BroCBppD';
 let sb=null,user=null,ready=false,isAdmin=false,skipped=false,adminErr='';
+let favs=new Set(),counts={},favOK=false,showFav=false;
+const isUuid=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s||'');
 try{skipped=sessionStorage.getItem('skip')==='1'}catch(e){}
 const USE_EMAIL_CODE=false;
 const REQUIRE_LOGIN=true;
@@ -236,7 +241,7 @@ function openLogin(required){
     el('div',{class:'bar2'},el('span',{class:'d r'}),el('span',{class:'d y'}),el('span',{class:'d g'}),el('em',null,'criz://auth · ',el('u',null,'en línea'))),
     el('div',{class:'body2'},ico('code'),el('h2',null,'Bienvenido a Criz'),el('p',null,'Inicia sesión con Google o GitHub.'),
       pbtn('Iniciar sesión con Gmail',SVG_G,'google'),pbtn('Iniciar sesión con GitHub',SVG_H,'github'),
-      el('div',{class:'or2'},'o'),el('button',{type:'button',class:'skip',onclick:skip},'Saltar')),logBox);
+      el('div',{class:'or2'},'o'),el('button',{type:'button',class:'skip',onclick:skip},'Saltar'),el('p',{class:'priv'},'Al entrar guardamos tu correo para identificarte. ',el('button',{type:'button',class:'linkbtn',onclick:showPrivacy},'Ver privacidad'))),logBox);
   st.append(G,el('div',{class:'scan'}),el('div',{class:'ring'}),...dots,pause,term);cv.append(st);document.body.append(cv);
   term.querySelector('.sbtn2').focus()}
 const authBtn=()=>!sb?null:user?el('span',{class:'who'},user.email||'Sesión iniciada',' ',el('button',{class:'btn',type:'button',onclick:()=>sb.auth.signOut()},'Salir')):el('button',{class:'btn pri',type:'button',onclick:()=>openLogin()},'Entrar');
@@ -245,17 +250,29 @@ const pairs=s=>s.split('\n').map(l=>{const i=l.indexOf('|');return i<0?[l.trim()
 const stat=(n,l)=>el('div',null,el('b',null,String(n)),el('span',null,l));
 const tags=p=>p.tech.split(',').map(t=>t.trim()).filter(Boolean);
 function fillGrid(){const g=$('#grid');if(!g)return;const q=F.q.toLowerCase();
-  const L=S.projects.filter(p=>(!F.tag||tags(p).includes(F.tag))&&(!q||(p.title+' '+p.desc+' '+p.tech).toLowerCase().includes(q)));
+  const L=S.projects.filter(p=>(!F.tag||tags(p).includes(F.tag))&&(!showFav||favs.has(p.id))&&(!q||(p.title+' '+p.desc+' '+p.tech).toLowerCase().includes(q)));
   g.replaceChildren(...L.map(card));
   if(can)g.append(el('button',{class:'card empty',type:'button',onclick:()=>editProject()},ico('plus'),'Añadir proyecto'));
   else if(!L.length)g.append(el('p',null,S.projects.length?'Ningún proyecto coincide con la búsqueda.':'Pronto habrá proyectos aquí.'))}
 function filters(){const all=[...new Set(S.projects.flatMap(tags))].sort();
-  return el('div',{class:'filt'},
+  return el('div',{class:'filt'},favOK?el('button',{class:'btn'+(showFav?' pri':''),type:'button',onclick:e=>{showFav=!showFav;e.currentTarget.classList.toggle('pri',showFav);fillGrid()}},'♥ Favoritos'):null,
     el('input',{type:'search',placeholder:'Buscar proyectos…','aria-label':'Buscar proyectos',value:F.q,oninput(e){F.q=e.target.value;fillGrid()}}),
     el('select',{'aria-label':'Filtrar por tecnología',onchange(e){F.tag=e.target.value;fillGrid()}},el('option',{value:''},'Todas las tecnologías'),all.map(t=>el('option',{value:t,selected:t===F.tag?'':null},t))))}
+async function toggleFav(p){if(!user)return;const on=favs.has(p.id);
+  if(on){favs.delete(p.id);counts[p.id]=Math.max(0,(counts[p.id]||1)-1)}else{favs.add(p.id);counts[p.id]=(counts[p.id]||0)+1}
+  fillGrid();
+  const r=on?await sb.from('favorites').delete().eq('project_id',p.id):await sb.from('favorites').insert({project_id:p.id});
+  if(r.error){if(on){favs.add(p.id);counts[p.id]=(counts[p.id]||0)+1}else{favs.delete(p.id);counts[p.id]=Math.max(0,(counts[p.id]||1)-1)}fillGrid()}}
+function showPrivacy(){const d=el('dialog',{class:'priv-d'},el('h2',null,'Privacidad'),
+  el('p',null,'Al iniciar sesión con Google o GitHub guardo tu correo electrónico y, si tu cuenta los comparte, tu nombre y tu foto, solo para identificarte en esta web.'),
+  el('p',null,'Si marcas proyectos como favoritos, guardo cuáles has marcado. Así sé qué proyectos gustan más.'),
+  el('p',null,'No vendo tus datos ni los uso para publicidad. Se guardan en Supabase, y Google, GitHub y Cloudflare tratan los datos que sus servicios necesitan para funcionar.'),
+  el('p',null,S.email?'Si quieres que borre tu cuenta y tus datos, escríbeme a '+S.email+'.':'Si quieres que borre tu cuenta y tus datos, escríbeme.'),
+  el('button',{class:'btn pri',type:'button',onclick:()=>d.close()},'Cerrar'));
+  d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
 function card(p){
   const t=ok(p.url),h=el('h3',null,t?el('a',{class:'stretch',href:p.url,target:'_blank',rel:'noopener noreferrer'},p.title):p.title);
-  return el('article',{class:'card'},/^[0-9a-f]{32}$/.test(p.img||'')?el('img',{class:'shot',src:'/_blob/'+p.img,alt:'',loading:'lazy'}):ico(p.icon),h,el('p',null,p.desc),el('div',{class:'chips'},tags(p).map(x=>el('span',null,x))),el('div',{class:'meta'},el('span',{class:t?'go':''},t?'Abrir proyecto →':'Enlace próximamente'),can?el('button',{class:'btn',type:'button',onclick:()=>editProject(p)},'Editar'):null))}
+  return el('article',{class:'card'},/^[0-9a-f]{32}$/.test(p.img||'')?el('img',{class:'shot',src:'/_blob/'+p.img,alt:'',loading:'lazy'}):ico(p.icon),h,el('p',null,p.desc),el('div',{class:'chips'},tags(p).map(x=>el('span',null,x))),el('div',{class:'meta'},el('span',{class:t?'go':''},t?'Abrir proyecto →':'Enlace próximamente'),favOK&&isUuid(p.id)?el('button',{class:'btn heart'+(favs.has(p.id)?' on':''),type:'button','aria-pressed':String(favs.has(p.id)),'aria-label':'Marcar como favorito',onclick:()=>toggleFav(p)},(favs.has(p.id)?'♥ ':'♡ ')+(counts[p.id]||0)):null,can?el('button',{class:'btn',type:'button',onclick:()=>editProject(p)},'Editar'):null))}
 function render(){
   const r=$('#root');r.replaceChildren();
   const gate=sb&&REQUIRE_LOGIN&&!user&&!skipped;
@@ -278,13 +295,14 @@ function render(){
       el('section',{id:'contacto',class:'contact'},el('h2',null,'Contacto'),el('p',{class:'sub'},'¿Tienes una idea, una pregunta o quieres colaborar? Escríbeme.'),
         S.email?el('a',{class:'btn pri',href:'mailto:'+S.email},'Escribirme: '+S.email):null,
         soc.length?el('ul',null,soc.map(s=>el('li',null,el('a',{href:s[1],target:'_blank',rel:'noopener noreferrer'},s[0])))):null)),
-    el('footer',null,'© 2026 '+S.name),adminErr?el('p',{class:'techerr'},'Aviso técnico (admin): '+adminErr):null),
+    el('footer',null,'© 2026 '+S.name+' · ',el('button',{type:'button',class:'linkbtn',onclick:showPrivacy},'Privacidad'))),
     el('dialog',{id:'dlg'}),el('dialog',{id:'login',class:'lg'}),...(isAdmin?[el('a',{class:'fab',href:'./admin.html'},'✎ Editar web')]:[]));
   fillGrid();
 }
 render();
 async function loadDB(){if(!sb||!user){isAdmin=false;return}
   try{const r=await sb.from('projects').select('*').eq('is_published',true).order('display_order');if(!r.error&&r.data&&r.data.length)S.projects=r.data.map(x=>({id:x.id,title:x.title,desc:x.description||'',tech:x.technologies||'',url:x.project_url||'',icon:x.icon||'code'}))}catch(e){}
+  try{const f=await sb.from('favorites').select('project_id');favOK=!f.error;favs=new Set((f.data||[]).map(x=>x.project_id));const c=await sb.rpc('favorite_counts');counts={};(c.data||[]).forEach(x=>counts[x.project_id]=Number(x.total))}catch(e){favOK=false}
   adminErr='';try{const a=await sb.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();if(a.error)adminErr=a.error.message;isAdmin=!!(a&&a.data)}catch(e){isAdmin=false;adminErr=String(e&&e.message||e)}}
 (async()=>{if(!sb)return;try{const r=await sb.auth.getSession();user=r.data.session?r.data.session.user:null;await loadDB();sb.auth.onAuthStateChange((ev,s)=>{const u=s?s.user:null;if((u&&u.id)!==(user&&user.id)){user=u;loadDB().then(render)}})}catch(e){}ready=true;render()})();
 (async()=>{try{if(typeof claude==='undefined')return;const u=await claude.use('user');art=await claude.use('artifact');asset=await claude.use('assets');can=!!art&&!!(await u?.isOwner?.());if(can)render()}catch(e){}})();

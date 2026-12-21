@@ -5,7 +5,7 @@
 const sb=window.supabase.createClient('https://zjagnuxzgnelarqlclwp.supabase.co','sb_publishable_YwyZzfBMtj5qkmFfFrvKOQ_BroCBppD'),app=document.getElementById('app');
 const el=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!=null&&v!==false)e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
 const urlOk=u=>!u||/^(https:\/\/|\.\/)/i.test(u),ICONS=[['code','Código'],['gauge','Velocímetro'],['bolt','Rayo'],['game','Juego'],['star','Estrella'],['phone','Teléfono'],['video','Vídeo']];
-let list=[],cur=null,busy=false,armed=null,msg=el('p',{class:'msg',role:'status'});
+let fav={},list=[],cur=null,busy=false,armed=null,msg=el('p',{class:'msg',role:'status'});
 const say=(t,c)=>{msg.textContent=t||'';msg.className='msg '+(c||'')};
 async function boot(){const{data}=await sb.auth.getSession(),u=data.session&&data.session.user;if(!u)return loginView();
   const a=await sb.from('admin_users').select('user_id').eq('user_id',u.id).maybeSingle();
@@ -16,7 +16,7 @@ const oauthBtn=(p,t)=>el('button',{type:'button',onclick:()=>sb.auth.signInWithO
 function loginView(m){const e=el('input',{type:'email',required:'required',autocomplete:'username'}),p=el('input',{type:'password',required:'required',autocomplete:'current-password'}),b=el('button',{class:'p',type:'submit'},'Entrar');
   const f=el('form',{onsubmit:async x=>{x.preventDefault();if(busy)return;busy=true;b.disabled=true;say('Entrando…');const r=await sb.auth.signInWithPassword({email:e.value.trim(),password:p.value});busy=false;b.disabled=false;if(r.error)say('Correo o contraseña incorrectos.','bad');else boot()}},el('label',null,'Correo'),e,el('label',null,'Contraseña'),p,b);
   app.replaceChildren(el('h1',null,'Administrador'),el('div',{class:'card'},f,el('p',{class:'msg'},'o entra con:'),el('div',{class:'row'},oauthBtn('google','Google'),oauthBtn('github','GitHub')),msg),el('p',{class:'msg'},'¿Entras con Google o GitHub? Inicia sesión primero en ',el('a',{href:'./',style:'color:#7dd3c8'},'la web'),' y vuelve aquí con el botón «Editar web».'));say(m,m?'bad':'')}
-async function load(){const r=await sb.from('projects').select('*').order('display_order');if(r.error)say('No se pudo cargar: '+r.error.message,'bad');list=r.data||[]}
+async function load(){const r=await sb.from('projects').select('*').order('display_order');if(r.error)say('No se pudo cargar: '+r.error.message,'bad');list=r.data||[];fav={};const c=await sb.rpc('favorite_counts');(c.data||[]).forEach(x=>fav[x.project_id]=Number(x.total))}
 async function run(q,okMsg){if(busy)return;busy=true;const r=await q;busy=false;if(r.error){say('Error: '+r.error.message,'bad');return false}say(okMsg,'ok');await load();view();return true}
 function form(){const p=cur||{title:'',description:'',project_url:'',technologies:'',icon:'code',is_published:true,display_order:list.length+1};
   const F={t:el('input',{value:p.title,maxlength:'120'}),d:el('textarea',{rows:3,maxlength:'1000'}),u:el('input',{value:p.project_url||'',placeholder:'https://… o ./archivo.html'}),k:el('input',{value:p.technologies||''}),i:el('select',null,ICONS.map(([v,n])=>el('option',{value:v,selected:v===p.icon?'':null},n))),o:el('input',{type:'number',value:p.display_order}),s:el('input',{type:'checkbox',style:'width:auto'})};
@@ -31,7 +31,7 @@ function view(){const pub=list.filter(x=>x.is_published).length,last=list.map(x=
   app.replaceChildren(el('div',{class:'row'},el('h1',{class:'g'},'Panel de administración'),el('a',{href:'./',style:'color:#7dd3c8'},'Ver web'),el('button',{onclick:async()=>{await sb.auth.signOut();boot()}},'Cerrar sesión')),
    el('div',{class:'card stats'},el('div',null,el('b',null,String(list.length)),'proyectos'),el('div',null,el('b',null,String(pub)),'publicados'),el('div',null,el('b',null,last?new Date(last).toLocaleDateString('es'):'-'),'última edición')),
    form(),
-   el('div',{class:'card'},el('h2',null,'Proyectos'),list.map((p,i)=>el('div',{class:'item'},el('div',{class:'g'},el('b',null,p.title),' ',el('span',{class:'tag'},p.is_published?'publicado':'oculto')),
+   el('div',{class:'card'},el('h2',null,'Proyectos'),list.map((p,i)=>el('div',{class:'item'},el('div',{class:'g'},el('b',null,p.title),' ',el('span',{class:'tag'},(p.is_published?'publicado':'oculto')+' · ♥ '+(fav[p.id]||0))),
      el('button',{disabled:i===0,onclick:()=>swap(i,i-1)},'↑'),el('button',{disabled:i===list.length-1,onclick:()=>swap(i,i+1)},'↓'),
      el('button',{onclick:()=>run(sb.from('projects').update({is_published:!p.is_published}).eq('id',p.id),'Actualizado.')},p.is_published?'Ocultar':'Publicar'),
      el('button',{onclick:()=>{cur=p;view();scrollTo(0,0)}},'Editar'),
