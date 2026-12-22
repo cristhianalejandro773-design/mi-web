@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>CRIZ STUDIO</title>
+<link rel="icon" type="image/png" href="./favicon.png?v=5"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF3EE;--ink:#1F1A17;--mu:#6B5F58;--line:#EADBD2;--card:#FFFFFF;--ac:#C2561A;--onac:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15100D;--ink:#F5ECE6;--mu:#B5A59B;--line:#33271F;--card:#221A15;--ac:#FDBA8C;--onac:#15100D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15100D;--ink:#F5ECE6;--mu:#B5A59B;--line:#33271F;--card:#221A15;--ac:#FDBA8C;--onac:#15100D;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(55% 45% at 6% 4%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),radial-gradient(45% 40% at 94% 96%,color-mix(in srgb,#F472B6 18%,transparent),transparent 70%)}
+main{max-width:64rem;margin:0 auto;padding:1rem 1.25rem 3rem}
+.top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.5rem 0 1.2rem;padding:.55rem .9rem;border-radius:2rem;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line)}
+.top b{font-size:1.05rem;letter-spacing:-.01em}.top a{color:var(--mu);text-decoration:none}.top a:hover{color:var(--ink)}
+h1{font-size:1.7rem;letter-spacing:-.03em;font-weight:800;margin:.2rem 0 1rem}h2{font-size:1.1rem;margin:0 0 .8rem}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:22px;padding:1.2rem;margin-bottom:1rem;box-shadow:0 18px 40px -32px rgba(60,30,10,.5)}
+input,textarea,select{width:100%;padding:.6rem .8rem;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:.2rem 0 .7rem}
+label{font-size:.85rem;color:var(--mu)}
+button{font:inherit;padding:.5rem 1rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--onac);font-weight:600;box-shadow:0 10px 20px -10px var(--ac)}
+button.on{background:color-mix(in srgb,var(--ac) 16%,transparent);border-color:var(--ac)}
+button.d{color:#C2362B}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.g{flex:1;min-width:9rem}
+.stats{display:flex;gap:2rem;flex-wrap:wrap}.stats b{font-size:1.8rem;display:block;line-height:1.1}.stats span{color:var(--mu);font-size:.9rem}
+.msg{min-height:1.4em;color:var(--mu);margin:.4rem 0}.bad{color:#C2362B}.ok{color:#0f9d58}
+.item{display:flex;gap:.5rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.75rem 0;border-top:1px solid var(--line)}
+.tag{font-size:.78rem;color:var(--mu)}.prev{max-width:15rem;border-radius:14px;border:1px solid var(--line);display:block;margin:.2rem 0 .7rem}.prev[hidden]{display:none}
+.thumb{width:3rem;height:2rem;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
+a.lk{color:var(--ac)}
+</style></head><body><main id="app"></main><script>
+const sb=window.supabase.createClient('https://zjagnuxzgnelarqlclwp.supabase.co','sb_publishable_YwyZzfBMtj5qkmFfFrvKOQ_BroCBppD'),app=document.getElementById('app');
+const el=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!=null&&v!==false)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
+const urlOk=u=>!u||/^(https:\/\/|\.\/)/i.test(u),ICONS=[['code','Código'],['gauge','Velocímetro'],['bolt','Rayo'],['game','Juego'],['star','Estrella'],['phone','Teléfono'],['video','Vídeo']];
+let projects=[],socials=[],fav={},tab='p',curP=null,curS=null,busy=false;
+try{const th=localStorage.getItem('th');if(th)document.documentElement.dataset.theme=th}catch(e){}
+const msg=el('p',{class:'msg',role:'status'}),say=(t,c)=>{msg.textContent=t||'';msg.className='msg '+(c||'')};
+function toggleTheme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=d?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('th',n)}catch(e){}}
+const hdr=out=>el('div',{class:'top'},el('img',{src:'./favicon.png?v=5',alt:'',width:'28',height:'28',onerror:e=>e.target.remove()}),el('b',{class:'g'},'CRIZ STUDIO'),el('a',{href:'./'},'Ver web'),el('button',{onclick:toggleTheme},'Claro / Oscuro'),out?el('button',{onclick:async()=>{await sb.auth.signOut();curP=curS=null;boot()}},'Cerrar sesión'):null);
+async function boot(){try{const{data}=await sb.auth.getSession(),u=data.session&&data.session.user;if(!u)return loginView();
+  const a=await sb.from('admin_users').select('user_id').eq('user_id',u.id).maybeSingle();
+  if(a.error)return loginView('Error al comprobar permisos: '+a.error.message);
+  if(!a.data){await sb.auth.signOut();return loginView('La cuenta '+(u.email||'')+' no figura como administradora.')}
+  await loadAll();view()}catch(e){loginView('Error: '+(e.message||e))}}
+const oauth=(p,t)=>el('button',{type:'button',onclick:()=>sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}})},t);
+function loginView(m){const e=el('input',{type:'email',required:true,autocomplete:'username'}),p=el('input',{type:'password',required:true,autocomplete:'current-password'}),b=el('button',{class:'p',type:'submit'},'Entrar');
+  const f=el('form',{onsubmit:async x=>{x.preventDefault();if(busy)return;busy=true;b.disabled=true;say('Entrando…');const r=await sb.auth.signInWithPassword({email:e.value.trim(),password:p.value});busy=false;b.disabled=false;if(r.error)say('Correo o contraseña incorrectos.','bad');else boot()}},el('label',null,'Correo'),e,el('label',null,'Contraseña'),p,b);
+  app.replaceChildren(hdr(false),el('h1',null,'Administrador'),el('div',{class:'card'},el('p',{class:'tag'},'Entra con tu cuenta:'),el('div',{class:'row'},oauth('google','Google'),oauth('github','GitHub')),el('p',{class:'tag'},'o con correo y contraseña:'),f,msg));say(m,m?'bad':'')}
+async function loadAll(){const[p,s,c]=await Promise.all([sb.from('projects').select('*').order('display_order'),sb.from('social_links').select('*').order('display_order'),sb.rpc('favorite_counts')]);
+  if(p.error)say('No se pudieron cargar los proyectos: '+p.error.message,'bad');if(s.error)say('No se pudieron cargar las redes: '+s.error.message,'bad');
+  projects=p.data||[];socials=s.data||[];fav={};(c.data||[]).forEach(x=>fav[x.project_id]=Number(x.total))}
+async function upImg(f){if(!/^image\//.test(f.type))throw new Error('El archivo debe ser una imagen o un GIF.');if(f.size>5e6)throw new Error('La imagen pesa más de 5 MB.');
+  const ext=((f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,''))||'png',path=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.'+ext;
+  const r=await sb.storage.from('project-images').upload(path,f,{contentType:f.type,cacheControl:'31536000'});if(r.error)throw r.error;return sb.storage.from('project-images').getPublicUrl(path).data.publicUrl}
+async function swap(tbl,list,a,b){if(busy||b<0||b>=list.length)return;const A=list[a],B=list[b];let ao=Number(A.display_order)||0,bo=Number(B.display_order)||0;if(ao===bo)bo=ao+(b>a?1:-1);
+  busy=true;const r1=await sb.from(tbl).update({display_order:bo}).eq('id',A.id),r2=await sb.from(tbl).update({display_order:ao}).eq('id',B.id);busy=false;
+  say(r1.error||r2.error?'No se pudo reordenar.':'Orden actualizado.',r1.error||r2.error?'bad':'ok');await loadAll();view()}
+async function run(q,okMsg){if(busy)return false;busy=true;const r=await q;busy=false;if(r.error){say('Error: '+r.error.message,'bad');return false}say(okMsg,'ok');await loadAll();view();return true}
+function delBtn(tbl,id){let armed=false;return el('button',{class:'d',onclick:e=>{if(!armed){armed=true;e.target.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{armed=false;e.target.textContent='Eliminar'},4000);return}run(sb.from(tbl).delete().eq('id',id),'Eliminado.')}},'Eliminar')}
+const fld=(l,n)=>[el('label',null,l),n];
+function projForm(){const p=curP||{title:'',description:'',project_url:'',technologies:'',icon:'code',is_published:true,display_order:projects.length+1,image_url:''};
+  const F={t:el('input',{value:p.title,maxlength:'120'}),d:el('textarea',{rows:'3',maxlength:'1000'}),u:el('input',{value:p.project_url||'',placeholder:'./mi-proyecto.html  o  https://…'}),k:el('input',{value:p.technologies||'',maxlength:'200',placeholder:'HTML, CSS, JavaScript'}),
+    i:el('select',null,ICONS.map(([v,n])=>el('option',{value:v,selected:v===p.icon?true:null},n))),o:el('input',{type:'number',min:'0',value:p.display_order}),s:el('input',{type:'checkbox',style:'width:auto'}),
+    im:el('input',{value:p.image_url||'',placeholder:'https://… o ./img/captura.gif (opcional)'}),f:el('input',{type:'file',accept:'image/png,image/jpeg,image/gif,image/webp'})};
+  F.d.value=p.description||'';F.s.checked=!!p.is_published;
+  const prev=el('img',{class:'prev',alt:'Vista previa',src:p.image_url||'',hidden:!p.image_url});
+  F.f.addEventListener('change',()=>{const f=F.f.files[0];if(f){prev.src=URL.createObjectURL(f);prev.hidden=false}});
+  return el('form',{class:'card',onsubmit:async x=>{x.preventDefault();if(busy)return;const title=F.t.value.trim(),url=F.u.value.trim();let img=F.im.value.trim();
+    if(!title)return say('Escribe un título.','bad');if(!urlOk(url)||!urlOk(img))return say('Los enlaces deben empezar por https:// o ./','bad');
+    busy=true;say('Guardando…');try{const f=F.f.files[0];if(f){say('Subiendo imagen…');img=await upImg(f)}
+      const row={title,description:F.d.value.trim()||null,project_url:url||null,technologies:F.k.value.trim()||null,icon:F.i.value,is_published:F.s.checked,display_order:Math.max(0,parseInt(F.o.value,10)||0),image_url:img||null};
+      const r=curP?await sb.from('projects').update(row).eq('id',curP.id):await sb.from('projects').insert(row);if(r.error)throw r.error;curP=null;say('Proyecto guardado.','ok');await loadAll()}
+    catch(e){say('Error: '+(e.message||e),'bad')}busy=false;view()}},
+    el('h2',null,curP?'Editar proyecto':'Nuevo proyecto'),fld('Título',F.t),fld('Descripción',F.d),fld('Enlace para abrirlo',F.u),fld('Tecnologías (separadas por comas)',F.k),fld('Icono',F.i),
+    el('label',null,'Imagen o GIF de la tarjeta (sube un archivo o pega un enlace)'),prev,F.f,F.im,fld('Orden',F.o),el('label',null,F.s,' Publicado'),
+    el('div',{class:'row'},el('button',{class:'p',type:'submit'},'Guardar'),curP?el('button',{type:'button',onclick:()=>{curP=null;view()}},'Cancelar'):null))}
+function socForm(){const p=curS||{name:'',username:'',url:'',is_active:true,display_order:socials.length+1};
+  const F={n:el('input',{value:p.name,maxlength:'60',placeholder:'Instagram'}),u:el('input',{value:p.username||'',maxlength:'60',placeholder:'@usuario (opcional)'}),l:el('input',{value:p.url,placeholder:'https://instagram.com/…'}),o:el('input',{type:'number',min:'0',value:p.display_order}),a:el('input',{type:'checkbox',style:'width:auto'})};F.a.checked=!!p.is_active;
+  return el('form',{class:'card',onsubmit:async x=>{x.preventDefault();const name=F.n.value.trim(),url=F.l.value.trim();if(!name)return say('Escribe el nombre de la red.','bad');if(!/^https:\/\//i.test(url))return say('El enlace debe empezar por https://','bad');
+    const row={name,username:F.u.value.trim()||null,url,is_active:F.a.checked,display_order:Math.max(0,parseInt(F.o.value,10)||0)};
+    const ok=await run(curS?sb.from('social_links').update(row).eq('id',curS.id):sb.from('social_links').insert(row),'Red guardada.');if(ok)curS=null}},
+    el('h2',null,curS?'Editar red social':'Nueva red social'),fld('Nombre',F.n),fld('Usuario',F.u),fld('Enlace',F.l),fld('Orden',F.o),el('label',null,F.a,' Visible en la web'),
+    el('div',{class:'row'},el('button',{class:'p',type:'submit'},'Guardar'),curS?el('button',{type:'button',onclick:()=>{curS=null;view()}},'Cancelar'):null))}
+function view(){const pub=projects.filter(x=>x.is_published).length,act=socials.filter(x=>x.is_active).length,last=projects.map(x=>x.updated_at).filter(Boolean).sort().pop(),favs=Object.values(fav).reduce((a,b)=>a+b,0);
+  const plist=el('div',{class:'card'},el('h2',null,'Proyectos'),projects.length?projects.map((p,i)=>el('div',{class:'item'},p.image_url?el('img',{class:'thumb',src:p.image_url,alt:''}):null,el('div',{class:'g'},el('b',null,p.title),' ',el('span',{class:'tag'},(p.is_published?'publicado':'oculto')+' · ♥ '+(fav[p.id]||0))),
+    el('button',{disabled:i===0,onclick:()=>swap('projects',projects,i,i-1)},'↑'),el('button',{disabled:i===projects.length-1,onclick:()=>swap('projects',projects,i,i+1)},'↓'),
+    el('button',{onclick:()=>run(sb.from('projects').update({is_published:!p.is_published}).eq('id',p.id),p.is_published?'Proyecto ocultado.':'Proyecto publicado.')},p.is_published?'Ocultar':'Publicar'),
+    el('button',{onclick:()=>{curP=p;view();scrollTo(0,0)}},'Editar'),delBtn('projects',p.id))):el('p',{class:'tag'},'Todavía no hay proyectos.'));
+  const slist=el('div',{class:'card'},el('h2',null,'Redes sociales'),socials.length?socials.map((s,i)=>el('div',{class:'item'},el('div',{class:'g'},el('b',null,s.name),' ',el('span',{class:'tag'},(s.username||'')+(s.is_active?' · visible':' · oculta'))),
+    el('button',{disabled:i===0,onclick:()=>swap('social_links',socials,i,i-1)},'↑'),el('button',{disabled:i===socials.length-1,onclick:()=>swap('social_links',socials,i,i+1)},'↓'),
+    el('button',{onclick:()=>run(sb.from('social_links').update({is_active:!s.is_active}).eq('id',s.id),s.is_active?'Red ocultada.':'Red visible.')},s.is_active?'Ocultar':'Mostrar'),
+    el('button',{onclick:()=>{curS=s;view();scrollTo(0,0)}},'Editar'),delBtn('social_links',s.id))):el('p',{class:'tag'},'Todavía no hay redes. Añade la primera arriba.'));
+  app.replaceChildren(hdr(true),el('h1',null,'Panel de administración'),
+    el('div',{class:'card stats'},...[[projects.length,'proyectos'],[pub,'publicados'],[act,'redes visibles'],[favs,'favoritos'],[last?new Date(last).toLocaleDateString('es'):'-','última edición']].map(([n,l])=>el('div',null,el('b',null,String(n)),el('span',null,l)))),
+    el('div',{class:'row',style:'margin-bottom:1rem'},el('button',{class:tab==='p'?'on':'',onclick:()=>{tab='p';view()}},'Proyectos'),el('button',{class:tab==='s'?'on':'',onclick:()=>{tab='s';view()}},'Redes sociales')),
+    ...(tab==='p'?[projForm(),plist]:[socForm(),slist]),msg)}
+boot();
+</script></body></html>
