@@ -2,7 +2,7 @@
 
 Welcome to my personal web portfolio! This repository hosts a collection of interactive web apps, games, and tools I have built alongside Artificial Intelligence.
 
-🌐 **Live Website:** [criz-studio.criz-studio.workers.dev](https://workers.dev)
+🌐 **Live Website:** [https://criz-studio.criz-studio.workers.dev/)
 
 ## 🛠️ Featured Projects
 * **Bug Royale:** An interactive browser-based game built with AI.
