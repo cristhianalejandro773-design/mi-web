@@ -27,25 +27,52 @@ button.d{color:#C2362B}button:disabled{opacity:.45;cursor:not-allowed}
 .tag{font-size:.78rem;color:var(--mu)}.prev{max-width:15rem;border-radius:14px;border:1px solid var(--line);display:block;margin:.2rem 0 .7rem}.prev[hidden]{display:none}
 .thumb{width:3rem;height:2rem;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
 a.lk{color:var(--ac)}
+@keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(5px)}}
+@keyframes cardin{from{opacity:0;transform:translateY(18px) scale(.96);filter:blur(6px)}}
+@keyframes cardout{to{opacity:0;transform:translateY(8px) scale(.97)}}
+main{animation:fadein .5s ease}
+#app.leaving{opacity:0;transition:opacity .25s ease}
+.top{animation:cardin .6s cubic-bezier(.2,.8,.2,1) backwards}
+.anim .card,.anim h1{animation:rise .55s ease backwards}
+.anim .card:nth-of-type(2){animation-delay:.08s}.anim .card:nth-of-type(3){animation-delay:.16s}.anim .card:nth-of-type(4){animation-delay:.24s}
+.item{animation:fadein .4s ease backwards}
+button{transition:transform .18s ease,box-shadow .2s ease,background-color .2s,border-color .2s}
+button:hover:not(:disabled){transform:translateY(-1px)}button:active:not(:disabled){transform:scale(.97)}
+button.p{position:relative;overflow:hidden}
+button.p::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-130%);transition:transform .8s ease;pointer-events:none}
+button.p:hover::after{transform:translateX(130%)}
+input,textarea,select{transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+html.theming *,html.theming *::before,html.theming *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
+#toasts{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;gap:.5rem;z-index:80;width:min(26rem,calc(100% - 2rem));pointer-events:none}
+.toast{padding:.75rem 1.1rem;border-radius:999px;background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(0,0,0,.5);text-align:center;font-weight:600;font-size:.92rem;animation:cardin .45s cubic-bezier(.2,.8,.2,1)}
+.toast.out{animation:cardout .3s ease forwards}.toast.ok{color:#0f9d58}.toast.bad{color:#C2362B}
+.media-prev{width:min(100%,22rem);aspect-ratio:1/1.05;border-radius:32px;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;margin:.4rem 0 .9rem;background:linear-gradient(160deg,color-mix(in srgb,var(--card) 92%,transparent),color-mix(in srgb,var(--ac) 12%,var(--card)))}
+.media-prev img{width:86%;height:86%;object-fit:contain}.media-prev img[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body><main id="app"></main><script>
 const sb=window.supabase.createClient('https://zjagnuxzgnelarqlclwp.supabase.co','sb_publishable_YwyZzfBMtj5qkmFfFrvKOQ_BroCBppD'),app=document.getElementById('app');
 const el=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!=null&&v!==false)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
 const urlOk=u=>!u||/^(https:\/\/|\.\/)/i.test(u),ICONS=[['code','Código'],['gauge','Velocímetro'],['bolt','Rayo'],['game','Juego'],['star','Estrella'],['phone','Teléfono'],['video','Vídeo']];
-let projects=[],socials=[],fav={},tab='p',curP=null,curS=null,busy=false;
+let projects=[],socials=[],fav={},tab='p',curP=null,curS=null,busy=false,hero='',animNext=true;
+const has=c=>!projects.length||c in projects[0];
+function toast(t,k){let b=document.getElementById('toasts');if(!b){b=el('div',{id:'toasts','aria-live':'polite'});document.body.append(b)}const n=el('div',{class:'toast '+(k||'')},t);b.append(n);setTimeout(()=>{n.classList.add('out');setTimeout(()=>n.remove(),320)},3200)}
+const rmOld=u=>{const m=u&&String(u).match(/\/project-images\/([^?]+)/);if(m)sb.storage.from('project-images').remove([decodeURIComponent(m[1])]).catch(()=>{})};
 try{const th=localStorage.getItem('th');if(th)document.documentElement.dataset.theme=th}catch(e){}
-const msg=el('p',{class:'msg',role:'status'}),say=(t,c)=>{msg.textContent=t||'';msg.className='msg '+(c||'')};
-function toggleTheme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=d?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('th',n)}catch(e){}}
-const hdr=out=>el('div',{class:'top'},el('img',{src:'./favicon.png?v=5',alt:'',width:'28',height:'28',onerror:e=>e.target.remove()}),el('b',{class:'g'},'CRIZ STUDIO'),el('a',{href:'./'},'Ver web'),el('button',{onclick:toggleTheme},'Claro / Oscuro'),out?el('button',{onclick:async()=>{await sb.auth.signOut();curP=curS=null;boot()}},'Cerrar sesión'):null);
+const msg=el('p',{class:'msg',role:'status'}),say=(t,c)=>{msg.textContent=t||'';msg.className='msg '+(c||'');if(t&&c)toast(t,c)};
+function toggleTheme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=d?'light':'dark';r.classList.add('theming');r.dataset.theme=n;try{localStorage.setItem('th',n)}catch(e){}setTimeout(()=>r.classList.remove('theming'),520)}
+const hdr=out=>el('div',{class:'top'},el('img',{src:'./favicon.png?v=5',alt:'',width:'28',height:'28',onerror:e=>e.target.remove()}),el('b',{class:'g'},'CRIZ STUDIO'),el('a',{href:'./'},'Ver web'),el('button',{onclick:toggleTheme},'Claro / Oscuro'),out?el('button',{onclick:async()=>{app.classList.add('leaving');await new Promise(r=>setTimeout(r,250));await sb.auth.signOut();curP=curS=null;animNext=true;await boot();app.classList.remove('leaving')}},'Cerrar sesión'):null);
 async function boot(){try{const{data}=await sb.auth.getSession(),u=data.session&&data.session.user;if(!u)return loginView();
   const a=await sb.from('admin_users').select('user_id').eq('user_id',u.id).maybeSingle();
   if(a.error)return loginView('Error al comprobar permisos: '+a.error.message);
   if(!a.data){await sb.auth.signOut();return loginView('La cuenta '+(u.email||'')+' no figura como administradora.')}
-  await loadAll();view()}catch(e){loginView('Error: '+(e.message||e))}}
+  await loadAll();animNext=true;view()}catch(e){loginView('Error: '+(e.message||e))}}
 const oauth=(p,t)=>el('button',{type:'button',onclick:()=>sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}})},t);
 function loginView(m){const e=el('input',{type:'email',required:true,autocomplete:'username'}),p=el('input',{type:'password',required:true,autocomplete:'current-password'}),b=el('button',{class:'p',type:'submit'},'Entrar');
   const f=el('form',{onsubmit:async x=>{x.preventDefault();if(busy)return;busy=true;b.disabled=true;say('Entrando…');const r=await sb.auth.signInWithPassword({email:e.value.trim(),password:p.value});busy=false;b.disabled=false;if(r.error)say('Correo o contraseña incorrectos.','bad');else boot()}},el('label',null,'Correo'),e,el('label',null,'Contraseña'),p,b);
   app.replaceChildren(hdr(false),el('h1',null,'Administrador'),el('div',{class:'card'},el('p',{class:'tag'},'Entra con tu cuenta:'),el('div',{class:'row'},oauth('google','Google'),oauth('github','GitHub')),el('p',{class:'tag'},'o con correo y contraseña:'),f,msg));say(m,m?'bad':'')}
-async function loadAll(){const[p,s,c]=await Promise.all([sb.from('projects').select('*').order('display_order'),sb.from('social_links').select('*').order('display_order'),sb.rpc('favorite_counts')]);
+async function loadAll(){const[p,s,c,hs]=await Promise.all([sb.from('projects').select('*').order('display_order'),sb.from('social_links').select('*').order('display_order'),sb.rpc('favorite_counts'),sb.from('site_settings').select('setting_key,setting_value')]);const hh=((hs&&hs.data)||[]).find(x=>x.setting_key==='hero_media');hero=hh&&hh.setting_value?hh.setting_value:'';
   if(p.error)say('No se pudieron cargar los proyectos: '+p.error.message,'bad');if(s.error)say('No se pudieron cargar las redes: '+s.error.message,'bad');
   projects=p.data||[];socials=s.data||[];fav={};(c.data||[]).forEach(x=>fav[x.project_id]=Number(x.total))}
 async function upImg(f){if(!/^image\//.test(f.type))throw new Error('El archivo debe ser una imagen o un GIF.');if(f.size>5e6)throw new Error('La imagen pesa más de 5 MB.');
@@ -60,18 +87,18 @@ const fld=(l,n)=>[el('label',null,l),n];
 function projForm(){const p=curP||{title:'',description:'',project_url:'',technologies:'',icon:'code',is_published:true,display_order:projects.length+1,image_url:''};
   const F={t:el('input',{value:p.title,maxlength:'120'}),d:el('textarea',{rows:'3',maxlength:'1000'}),u:el('input',{value:p.project_url||'',placeholder:'./mi-proyecto.html  o  https://…'}),k:el('input',{value:p.technologies||'',maxlength:'200',placeholder:'HTML, CSS, JavaScript'}),
     i:el('select',null,ICONS.map(([v,n])=>el('option',{value:v,selected:v===p.icon?true:null},n))),o:el('input',{type:'number',min:'0',value:p.display_order}),s:el('input',{type:'checkbox',style:'width:auto'}),
-    im:el('input',{value:p.image_url||'',placeholder:'https://… o ./img/captura.gif (opcional)'}),f:el('input',{type:'file',accept:'image/png,image/jpeg,image/gif,image/webp'})};
-  F.d.value=p.description||'';F.s.checked=!!p.is_published;
+    pb:el('input',{type:'checkbox',style:'width:auto'}),im:el('input',{value:p.image_url||'',placeholder:'https://… o ./img/captura.gif (opcional)'}),f:el('input',{type:'file',accept:'image/png,image/jpeg,image/gif,image/webp'})};
+  F.d.value=p.description||'';F.s.checked=!!p.is_published;F.pb.checked=!!p.is_public;
   const prev=el('img',{class:'prev',alt:'Vista previa',src:p.image_url||'',hidden:!p.image_url});
   F.f.addEventListener('change',()=>{const f=F.f.files[0];if(f){prev.src=URL.createObjectURL(f);prev.hidden=false}});
   return el('form',{class:'card',onsubmit:async x=>{x.preventDefault();if(busy)return;const title=F.t.value.trim(),url=F.u.value.trim();let img=F.im.value.trim();
     if(!title)return say('Escribe un título.','bad');if(!urlOk(url)||!urlOk(img))return say('Los enlaces deben empezar por https:// o ./','bad');
     busy=true;say('Guardando…');try{const f=F.f.files[0];if(f){say('Subiendo imagen…');img=await upImg(f)}
-      const row={title,description:F.d.value.trim()||null,project_url:url||null,technologies:F.k.value.trim()||null,icon:F.i.value,is_published:F.s.checked,display_order:Math.max(0,parseInt(F.o.value,10)||0),image_url:img||null};
+      const row={title,description:F.d.value.trim()||null,project_url:url||null,technologies:F.k.value.trim()||null,icon:F.i.value,is_published:F.s.checked,display_order:Math.max(0,parseInt(F.o.value,10)||0)};if(has('image_url'))row.image_url=img||null;if(has('is_public'))row.is_public=F.pb.checked;
       const r=curP?await sb.from('projects').update(row).eq('id',curP.id):await sb.from('projects').insert(row);if(r.error)throw r.error;curP=null;say('Proyecto guardado.','ok');await loadAll()}
     catch(e){say('Error: '+(e.message||e),'bad')}busy=false;view()}},
     el('h2',null,curP?'Editar proyecto':'Nuevo proyecto'),fld('Título',F.t),fld('Descripción',F.d),fld('Enlace para abrirlo',F.u),fld('Tecnologías (separadas por comas)',F.k),fld('Icono',F.i),
-    el('label',null,'Imagen o GIF de la tarjeta (sube un archivo o pega un enlace)'),prev,F.f,F.im,fld('Orden',F.o),el('label',null,F.s,' Publicado'),
+    el('label',null,'Imagen o GIF de la tarjeta (sube un archivo o pega un enlace)'),prev,F.f,F.im,fld('Orden',F.o),el('label',null,F.s,' Publicado'),el('br'),el('label',null,F.pb,' Público: se ve sin iniciar sesión (máximo 2)'),
     el('div',{class:'row'},el('button',{class:'p',type:'submit'},'Guardar'),curP?el('button',{type:'button',onclick:()=>{curP=null;view()}},'Cancelar'):null))}
 function socForm(){const p=curS||{name:'',username:'',url:'',is_active:true,display_order:socials.length+1};
   const F={n:el('input',{value:p.name,maxlength:'60',placeholder:'Instagram'}),u:el('input',{value:p.username||'',maxlength:'60',placeholder:'@usuario (opcional)'}),l:el('input',{value:p.url,placeholder:'https://instagram.com/…'}),o:el('input',{type:'number',min:'0',value:p.display_order}),a:el('input',{type:'checkbox',style:'width:auto'})};F.a.checked=!!p.is_active;
@@ -80,8 +107,17 @@ function socForm(){const p=curS||{name:'',username:'',url:'',is_active:true,disp
     const ok=await run(curS?sb.from('social_links').update(row).eq('id',curS.id):sb.from('social_links').insert(row),'Red guardada.');if(ok)curS=null}},
     el('h2',null,curS?'Editar red social':'Nueva red social'),fld('Nombre',F.n),fld('Usuario',F.u),fld('Enlace',F.l),fld('Orden',F.o),el('label',null,F.a,' Visible en la web'),
     el('div',{class:'row'},el('button',{class:'p',type:'submit'},'Guardar'),curS?el('button',{type:'button',onclick:()=>{curS=null;view()}},'Cancelar'):null))}
+function mediaForm(){
+  const f=el('input',{type:'file',accept:'image/png,image/jpeg,image/gif,image/webp'}),img=el('img',{alt:'Vista previa',src:hero||'',hidden:!hero});
+  const ph=el('p',{class:'tag'},hero?'Ahora se muestra tu imagen o GIF.':'Ahora se muestra el diseño original (círculos y puntos luminosos).');
+  f.addEventListener('change',()=>{const x=f.files[0];if(x){img.src=URL.createObjectURL(x);img.hidden=false;ph.textContent='Vista previa. Pulsa «Guardar» para publicarla en la web.'}});
+  const setHero=async(url,okMsg)=>{const r=await sb.from('site_settings').upsert({setting_key:'hero_media',setting_value:url},{onConflict:'setting_key'});if(r.error)throw r.error;const old=hero;hero=url||'';if(old&&old!==hero)rmOld(old);say(okMsg,'ok')};
+  const save=el('button',{class:'p',type:'button',onclick:async()=>{if(busy)return;const x=f.files[0];if(!x)return say('Elige primero una imagen o un GIF.','bad');busy=true;say('Subiendo…');try{const url=await upImg(x);await setHero(url,'Cuadrado multimedia actualizado.')}catch(e){say('Error: '+(e.message||e),'bad')}busy=false;view()}},'Guardar');
+  const restore=el('button',{class:'d',type:'button',disabled:!hero,onclick:async()=>{if(busy)return;busy=true;try{await setHero(null,'Diseño original recuperado.')}catch(e){say('Error: '+(e.message||e),'bad')}busy=false;view()}},'Eliminar y recuperar el diseño original');
+  return el('div',{class:'card'},el('h2',null,'Cuadrado multimedia de la portada'),el('p',{class:'tag'},'Sustituye el cuadrado con círculos de la portada por una imagen o un GIF. Se muestra completo, sin recortar ni deformar. Máximo 5 MB.'),
+    el('div',{class:'media-prev'},img),ph,el('label',null,'Imagen o GIF (PNG, JPG, GIF o WebP)'),f,el('div',{class:'row'},save,restore))}
 function view(){const pub=projects.filter(x=>x.is_published).length,act=socials.filter(x=>x.is_active).length,last=projects.map(x=>x.updated_at).filter(Boolean).sort().pop(),favs=Object.values(fav).reduce((a,b)=>a+b,0);
-  const plist=el('div',{class:'card'},el('h2',null,'Proyectos'),projects.length?projects.map((p,i)=>el('div',{class:'item'},p.image_url?el('img',{class:'thumb',src:p.image_url,alt:''}):null,el('div',{class:'g'},el('b',null,p.title),' ',el('span',{class:'tag'},(p.is_published?'publicado':'oculto')+' · ♥ '+(fav[p.id]||0))),
+  const plist=el('div',{class:'card'},el('h2',null,'Proyectos'),projects.length?projects.map((p,i)=>el('div',{class:'item'},p.image_url?el('img',{class:'thumb',src:p.image_url,alt:''}):null,el('div',{class:'g'},el('b',null,p.title),' ',el('span',{class:'tag'},(p.is_published?'publicado':'oculto')+(p.is_public?' · público':'')+' · ♥ '+(fav[p.id]||0))),
     el('button',{disabled:i===0,onclick:()=>swap('projects',projects,i,i-1)},'↑'),el('button',{disabled:i===projects.length-1,onclick:()=>swap('projects',projects,i,i+1)},'↓'),
     el('button',{onclick:()=>run(sb.from('projects').update({is_published:!p.is_published}).eq('id',p.id),p.is_published?'Proyecto ocultado.':'Proyecto publicado.')},p.is_published?'Ocultar':'Publicar'),
     el('button',{onclick:()=>{curP=p;view();scrollTo(0,0)}},'Editar'),delBtn('projects',p.id))):el('p',{class:'tag'},'Todavía no hay proyectos.'));
@@ -89,9 +125,9 @@ function view(){const pub=projects.filter(x=>x.is_published).length,act=socials.
     el('button',{disabled:i===0,onclick:()=>swap('social_links',socials,i,i-1)},'↑'),el('button',{disabled:i===socials.length-1,onclick:()=>swap('social_links',socials,i,i+1)},'↓'),
     el('button',{onclick:()=>run(sb.from('social_links').update({is_active:!s.is_active}).eq('id',s.id),s.is_active?'Red ocultada.':'Red visible.')},s.is_active?'Ocultar':'Mostrar'),
     el('button',{onclick:()=>{curS=s;view();scrollTo(0,0)}},'Editar'),delBtn('social_links',s.id))):el('p',{class:'tag'},'Todavía no hay redes. Añade la primera arriba.'));
-  app.replaceChildren(hdr(true),el('h1',null,'Panel de administración'),
-    el('div',{class:'card stats'},...[[projects.length,'proyectos'],[pub,'publicados'],[act,'redes visibles'],[favs,'favoritos'],[last?new Date(last).toLocaleDateString('es'):'-','última edición']].map(([n,l])=>el('div',null,el('b',null,String(n)),el('span',null,l)))),
-    el('div',{class:'row',style:'margin-bottom:1rem'},el('button',{class:tab==='p'?'on':'',onclick:()=>{tab='p';view()}},'Proyectos'),el('button',{class:tab==='s'?'on':'',onclick:()=>{tab='s';view()}},'Redes sociales')),
-    ...(tab==='p'?[projForm(),plist]:[socForm(),slist]),msg)}
+  animNext=animNext;app.replaceChildren(hdr(true),el('h1',null,'Panel de administración'),
+    el('div',{class:'card stats'},...[[projects.length,'proyectos'],[pub,'publicados'],[projects.filter(x=>x.is_public&&x.is_published).length,'públicos'],[act,'redes visibles'],[favs,'favoritos'],[last?new Date(last).toLocaleDateString('es'):'-','última edición']].map(([n,l])=>el('div',null,el('b',null,String(n)),el('span',null,l)))),
+    el('div',{class:'row',style:'margin-bottom:1rem'},el('button',{class:tab==='p'?'on':'',onclick:()=>{tab='p';animNext=true;view()}},'Proyectos'),el('button',{class:tab==='s'?'on':'',onclick:()=>{tab='s';animNext=true;view()}},'Redes sociales'),el('button',{class:tab==='m'?'on':'',onclick:()=>{tab='m';animNext=true;view()}},'Cuadrado multimedia')),
+    ...(tab==='p'?[projForm(),plist]:tab==='s'?[socForm(),slist]:[mediaForm()]),msg);app.classList.toggle('anim',animNext);animNext=false}
 boot();
 </script></body></html>
