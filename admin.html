@@ -89,19 +89,15 @@ function projForm(){const p=curP||{title:'',description:'',project_url:'',techno
     i:el('select',null,ICONS.map(([v,n])=>el('option',{value:v,selected:v===p.icon?true:null},n))),o:el('input',{type:'number',min:'0',value:p.display_order}),s:el('input',{type:'checkbox',style:'width:auto'}),
     pb:el('input',{type:'checkbox',style:'width:auto'}),im:el('input',{value:p.image_url||'',placeholder:'https://… o ./img/captura.gif (opcional)'}),f:el('input',{type:'file',accept:'image/png,image/jpeg,image/gif,image/webp'})};
   F.d.value=p.description||'';F.s.checked=!!p.is_published;F.pb.checked=!!p.is_public;
-  const prev=el('img',{class:'prev',alt:'Vista previa',src:p.image_url||'',hidden:!p.image_url});
   F.f.addEventListener('change',()=>{const f=F.f.files[0];if(f){prev.src=URL.createObjectURL(f);prev.hidden=false}});
-  return el('form',{class:'card',onsubmit:async x=>{x.preventDefault();if(busy)return;const title=F.t.value.trim(),url=F.u.value.trim();let img=F.im.value.trim();
     if(!title)return say('Escribe un título.','bad');if(!urlOk(url)||!urlOk(img))return say('Los enlaces deben empezar por https:// o ./','bad');
     busy=true;say('Guardando…');try{const f=F.f.files[0];if(f){say('Subiendo imagen…');img=await upImg(f)}
       const row={title,description:F.d.value.trim()||null,project_url:url||null,technologies:F.k.value.trim()||null,icon:F.i.value,is_published:F.s.checked,display_order:Math.max(0,parseInt(F.o.value,10)||0)};if(has('image_url'))row.image_url=img||null;if(has('is_public'))row.is_public=F.pb.checked;
-      const r=curP?await sb.from('projects').update(row).eq('id',curP.id):await sb.from('projects').insert(row);if(r.error)throw r.error;curP=null;say('Proyecto guardado.','ok');await loadAll()}
     catch(e){say('Error: '+(e.message||e),'bad')}busy=false;view()}},
     el('h2',null,curP?'Editar proyecto':'Nuevo proyecto'),fld('Título',F.t),fld('Descripción',F.d),fld('Enlace para abrirlo',F.u),fld('Tecnologías (separadas por comas)',F.k),fld('Icono',F.i),
     el('label',null,'Imagen o GIF de la tarjeta (sube un archivo o pega un enlace)'),prev,F.f,F.im,fld('Orden',F.o),el('label',null,F.s,' Publicado'),el('br'),el('label',null,F.pb,' Público: se ve sin iniciar sesión (máximo 2)'),
     el('div',{class:'row'},el('button',{class:'p',type:'submit'},'Guardar'),curP?el('button',{type:'button',onclick:()=>{curP=null;view()}},'Cancelar'):null))}
 function socForm(){const p=curS||{name:'',username:'',url:'',is_active:true,display_order:socials.length+1};
-  const F={n:el('input',{value:p.name,maxlength:'60',placeholder:'Instagram'}),u:el('input',{value:p.username||'',maxlength:'60',placeholder:'@usuario (opcional)'}),l:el('input',{value:p.url,placeholder:'https://instagram.com/…'}),o:el('input',{type:'number',min:'0',value:p.display_order}),a:el('input',{type:'checkbox',style:'width:auto'})};F.a.checked=!!p.is_active;
   return el('form',{class:'card',onsubmit:async x=>{x.preventDefault();const name=F.n.value.trim(),url=F.l.value.trim();if(!name)return say('Escribe el nombre de la red.','bad');if(!/^https:\/\//i.test(url))return say('El enlace debe empezar por https://','bad');
     const row={name,username:F.u.value.trim()||null,url,is_active:F.a.checked,display_order:Math.max(0,parseInt(F.o.value,10)||0)};
     const ok=await run(curS?sb.from('social_links').update(row).eq('id',curS.id):sb.from('social_links').insert(row),'Red guardada.');if(ok)curS=null}},
